@@ -45,7 +45,7 @@ Net = [ kira + aidat + elektrik + doğalgaz + su
 - Elektrik, doğalgaz ve su ulusal tarifeyle hesaplanır; BSGP ile ölçeklenmez (gerekçe bölüm 4).
 - `gıda_TL_ulusal`, gıda kalemlerinin **ulusal** fiyatlarla toplamıdır. Bölgesel ölçekleme (`PLI`) bunun üstüne bir kez uygulanır. Göreli kalemlerin çapası **ölçeklenmemiş** ulusal tutardır; ölçeklenmiş tutar çapa alınırsa gıda fiyat düzeyi iki kez sayılır.
 - `1,05` beklenmedik gider payıdır (kullanıcı kararı).
-- Her kalemde `olcek` alanı (`kisi_basi`, `hane_basi`, `karma`) v2'de kişi sayısıyla nasıl büyüyeceğini söyler. `kisi_sayisi` parametresi var, yalnızca 1 desteklenir.
+- Her kalemde `olcek` alanı (`kisi_basi`, `hane_basi`, `karma`) hane için kişi sayısıyla nasıl büyüyeceğini söyler; hane ölçekleri bölüm 9a'dadır. `kisi_sayisi` eski parametredir (yalnızca 1); hane `hane_tipi` ile seçilir.
 
 ---
 
@@ -55,7 +55,7 @@ Net = [ kira + aidat + elektrik + doğalgaz + su
 
 **Oda tanımı [D].** `tuik_oda_sayisi_2021.xls` oda sayısını salon dahil, mutfak-banyo-wc hariç sayar. 1+1 = 2 oda, tablonun "1-2" sınıfıdır. Türkiye'de bu sınıfın payı %6,66, ortalama oda sayısı 3,5696'dır (2021). Yani 1+1 küçük konuttur, tipik değildir.
 
-**Kira.** Alan x TCMB birim kira (TL/m2, `tcmb_birim_kira.json`, en son çeyrek 2026 Ç3). Eksik 7 ilin kirası ML modülünden gelir. TCMB ortancası her büyüklükteki konutu kapsar; küçük dairelerin TL/m2 değeri daha yüksek olduğundan v1 kirayı **aşağı yanlı** tahmin eder. v1'de düzeltme yoktur (`kucuk_konut_duzeltmesi: 1.0`).
+**Kira.** Alan x TCMB birim kira (TL/m2, `tcmb_birim_kira.json`, en son çeyrek 2026 Ç3). Eksik 7 ilin kirası ML modülünden gelir. TCMB ortancası her büyüklükteki konutu kapsar; küçük dairelerin TL/m2 değeri daha yüksek olabileceğinden kira **aşağı yanlı** olabilir. Kira `alan x TCMB birim kira x kucuk_konut_duzeltmesi (1,0) x küçük daire primi` biçiminde kurulur; prim `config/sepet.yaml` > `konut.kucuk_daire_primi` (`yok` | `ulusal` | `bolge`) anahtarıyla bağlıdır ve **şimdi `ulusal` 1,10'dur (kullanıcı kararı 2026-12-20; aralık 1,0-1,456)**. Karar kuralı maaş sonuçlarından önce ama kanıt toplandıktan sonra yazıldı; bu kanıtla fiilen "yok" der, yani gerçek bir ürün kararıdır (`docs/KUCUK_DAIRE_KIRA.md` bölüm 5.6): iki bağımsız kaynak 1'in üstünde (Endeksa ilan 1,35-1,46, HBS 1,88) ama ikisi de 2017-2020 verisidir ve TCMB tabanına ölçülerek bağlanamadı (Endeksa için 4 il, en az 10 gerekir), bu yüzden prim uygulanmadı. Hesaba girmeyen duyarlılık: prim 1,10 / 1,20 / 1,30 için Ankara net +%4,0 / +%8,1 / +%12,1. Prim uygulanırsa `net_alt90`/`net_ust90` kira aralığının uçları prim aralığının uçlarıyla çarpılır.
 
 **Aidat: 0 TL [Ö].** Güvenilir, il bazında düz apartman aidatı kaynağı bulunamadı. Bulunan tek derleme (Apsiyon 2025, Muğla 8.710 TL, İstanbul 6.629 TL, Uşak 1.061 TL [İ]) site ve rezidans ağırlıklıdır ve aidata ısınma, sıcak su, elektrik de dahildir; eklemek enerji kalemini ikinci kez saymaktır. Kişi, merkezi ısıtmasız düz apartmanda oturur varsayılır. Sonuç aşağı yanlıdır; duyarlılıkta 0 / 500 / 1.500 TL denenmelidir.
 
@@ -278,7 +278,7 @@ BSGP en son saha ölçümü 2024'tür; 2025 değerleri taşınmıştır. HBS 13 
 
 Sonucu **aşağı** çekenler:
 1. Aidat 0.
-2. Kira küçük konut primini içermez (1+1'in TL/m2'si ortancadan yüksektir).
+2. Kira küçük konut primi olarak ulusal 1,10 içerir (kullanıcı kararı; kanıt kuralı 'uygulanmaz' dedi, `docs/KUCUK_DAIRE_KIRA.md` 5.7). Primin büyüklüğü güncel veriyle doğrulanamadı. 1+1'in TL/m2'si ortancadan yüksek olabilir; yön kira ve net için aşağı yanlıdır, büyüklük 1,10 primde Ankara +1.334 TL net, 1,30 primde +4.002 TL net kadar olabilir (ölçülmüş duyarlılık, hesaba girmez).
 3. Gıda kapsamı dar: tuz, salça, baharat, hazır gıda, kabuk kaybı yok.
 4. Eğitim 0, lokanta yok, sosyal-kültür oranı çok küçük (%1,2 pay).
 5. Isınma il bazındadır ama b = 0,35 gibi zayıf bir üsle ve tek yıllık gürültülü il gözlemiyle uydurulmuştur; gerçek eğim daha dikse soğuk illerde enerji hâlâ eksik, sıcak illerde fazla sayılır (`docs/ISINMA_YONTEMI.md`).
@@ -320,6 +320,29 @@ Belirsiz (yön bilinmiyor):
 | S12 | Dışarıdaki kontrol: gıda_TL, HBS ulusal gıda harcamasıyla (~11.090 TL/hane, [İ]) aynı mertebede | fiyat bağlanınca |
 
 Bu dosyalar yazılırken yapılan kontroller: S1, S2 (6/6), S4 (YAML'daki 30 satırdan), S7 (dosyadan yeniden hesaplanan paylar). Diğerleri kod yazıldığında bağlanacak.
+
+---
+
+## 9a. Hane (yetişkin 1 ya da 2, çocuk 0-4)
+
+Sepet hattı 10 hane tipi için de çalışır: `sepet.il_sepeti(..., hane_tipi='y2c2')`, `hesapla.hesapla(kira, hane_tipi='y2c2')`. Varsayılan `y1c0` (tek kişi) bu belgenin yukarıdaki hesabını AYNEN çalıştırır; hiçbir ölçek uygulanmaz ve `maas_81_il.csv` ile `kalem_dokumu.csv` hane eklenmeden önceki çıktıyla bayt bayt aynıdır (`tests/test_hane.py` T1; anlık görüntü `cikti/hane_oncesi_*.csv`). Yöntem, gerekçe ve ölçümler `docs/HANE_YONTEMI.md`, girdiler `config/hane.yaml`, kod `gecim81/hane.py`. Hane çıktısı `cikti/hane_81_il.csv`.
+
+Bu belgedeki kalem türleri hanede şöyle ölçeklenir (n = yetişkin + çocuk; epsilon = 0,5149, ulusal hane büyüklüğünden ve iki elektrik uç noktasından türetilir):
+
+| Kalem | Hane kuralı |
+|---|---|
+| Kira | m2 x aynı il TCMB birim kirası x m2'ye göre sönümlü küçük daire primi; oda = 1 + 1 + ceil(çocuk/2), m2: 1+1 50 (kullanıcı kararı), 2+1 59,1, 3+1 72,5 |
+| Elektrik | 132 kWh x n^epsilon x aynı ulusal tarife |
+| Doğalgaz | taban x n^epsilon + ısınma(il HDD) x m2/50 (il HDD ölçeklemesi aynen sürer) |
+| Su | 4,4 m3 x n x aynı fiyat |
+| Gıda | aynı 30 kalem ve ulusal fiyat, TÜBER grup porsiyon oranlarıyla (çocuk 1800 kcal, ikinci yetişkin 2200 kcal); PLI aynı |
+| Giyim, sağlık, sosyal ve kültür, kişisel bakım | çapa TEK kişilik ulusal gıda (bölüm 6, değişmez) x oran x PLI x gıda katsayısı (hane gıdası / tek kişi gıdası) |
+| Ulaşım | çapa aynı, ölçek yetişkin sayısı (çocuk araç gideri doğurmaz; HBS 'Ulaştırma' yöntemi değişmedi) |
+| Ev eşyası ve bakım, iletişim | çapa aynı, ölçek n^epsilon |
+| Eğitim, lokanta, aidat | 0 / dahil değil / 0 (kullanıcı kararı) |
+| Beklenmedik pay | hane ara toplamı x 1,05 |
+
+Çifte sayım yok: göreli kalemlerin çapası hane değil tek kişi gıdasıdır, hane büyüklüğü yalnızca ölçek çarpanında bir kez girer (S10'un hane karşılığı: `tests/test_hane.py` T6). Ankara'dan örnek (TL/ay, ham): y1c0 kira 13.974, gıda 7.406, enerji-su 1.825, ulaşım 3.762, ara toplam 32.688, net 34.323; y2c2 kira 16.265, gıda 28.016, enerji-su 3.546, ulaşım 7.524, ara toplam 72.583, net 76.212.
 
 ---
 

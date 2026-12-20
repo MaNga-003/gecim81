@@ -2,6 +2,8 @@
 
 Tarih: 20 Aralık 2026. Kod: `gecim81/kira.py`. Testler: `tests/test_kira.py`. Yeniden üretme: `.venv/Scripts/python.exe -m gecim81.kira` (AutoGluon koşuları `modeller/_oof_onbellek` içinde önbellekli; sıfırdan yaklaşık 1,5 saat).
 
+> Küçük daire (1+1, 50 m2) m2 kirası primi bu deneyin kapsamı DIŞINDADIR; ayrı bir karar kuralıyla değerlendirildi ve uygulanmadı: `docs/KUCUK_DAIRE_KIRA.md`. Bu belgedeki kira (TCMB birim kira ya da 7 ilin model tahmini) tüm daire büyüklüklerinin ortancasıdır; küçük daire primi `yok` iken kira ve %90 aralığı bu belgedeki gibidir.
+
 ## 1. Soru ve kapsam
 
 TCMB aylık birim kira (TL/m²) değerini 81 ilin 74'ü için yayımlıyor. Eksik 7 il: Ardahan, Bayburt, Bingöl, Gümüşhane, Hakkari, Şırnak, Tunceli. Bu illerde TCMB değeri doğrudan kullanılamaz; model tahmini ve %90 aralığı gerekir. Gözlenen 74 ilde TCMB değeri aynen kullanılır (`kaynak = TCMB`, aralık = nokta).
@@ -156,6 +158,7 @@ Komşu = aynı İBBS-2 bölgesindeki TCMB gözlenen iller (Gümüşhane ve Baybu
 - **Aralık.** %90 aralık CV artıklarının sonlu-örnek düzeltmeli kantilidir (bölünmüş/CV-konformal, tüm illerde aynı göreli genişlik); ile göre değişen belirsizliği yakalamaz. Aralığın kapsaması yalnız iç içe ölçümlerle (bölüm 6) değerlendirilebilir. AG2'nin iç içe ölçümü 10x5 tasarımla yapıldı (il-bırakmalı 74x10 AutoGluon eğitimi pratik değil); AG1 ve satış var senaryosunda AutoGluon için iç içe ölçüm yapılmadı (seçilmedi).
 - **Tek çeyrek.** Seçim 2026-3Ç içindir. `il_kira_tablosu('son')` hazır tabloyu okur; başka çeyrek istenirse seçilen model o çeyrekte yeniden kurulur ancak deney sonuçları o çeyrek için doğrulanmış değildir.
 - **Nedensellik yok.** Özellikler kira düzeyiyle ilişkili göstergelerdir; bir ilin kirasını açıklayan nedenler değildir.
+- **Daire büyüklüğü.** Bu deneydeki kira tüm daire büyüklüklerinin ortancasıdır; 50 m2'lik 1+1 için küçük daire primi uygulanmaz (`kucuk_daire_primi.yontem: yok`; karar kuralı, kanıt ve duyarlılık `docs/KUCUK_DAIRE_KIRA.md`). Prim uygulansaydı 74 gözlenen ilde kira aralığı primin uçlarıyla genişlerdi; 7 model tahminli ilde kira belirsizliği ile prim belirsizliği çarpımsal birleşirdi.
 
 ## 9. Doğrulama (otomatik)
 

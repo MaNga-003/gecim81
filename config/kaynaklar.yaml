@@ -217,3 +217,51 @@ isinma:
   #    Sayfadaki en son yıllı 'Ek' dosyası seçilir.
   epdk:
     liste_url: "https://www.epdk.gov.tr/Detay/Icerik/3-0-94/dogal-gazyillik-sektor-raporu"
+
+# ---------------------------------------------------------------------------------------------
+# Küçük daire (1+1) m2 kirası primi: gecim81/kucuk_daire_veri.py okur; indir.py bu bölümü görmez.
+# Prim = 1+1 birim kira (TL/m2) / tüm konutların birim kirası. MODELE GİRMEZ, yalnızca kanıt toplar (data/kucuk_daire_prim.csv).
+# Erişim: her alan adı için önce robots.txt okundu (kopyaları data/ham/kucuk_daire/robots_*.txt). sahibinden'e HİÇ istek atılmadı (403).
+# steelradar.com ve hepsiemlak.com (haber sayfaları) 403 verdi: aşılmaya çalışılmadı, o sayfalardaki rakamlar kullanılmadı.
+# ---------------------------------------------------------------------------------------------
+kucuk_daire:
+  ham_dizin: "data/ham/kucuk_daire"
+  erisim_tarihi: "2026-12-20"
+  dosyalar:
+    endeksa_he_2019_4c:
+      url: "https://endeksa-storage.s3.eu-central-1.amazonaws.com/sistem/blog/Kira-endeksi-4ceyrek-Endeksa-HE.pdf"
+      hedef: "Kira-endeksi-4ceyrek-Endeksa-HE.pdf"
+      sha256: "5796690612a7c71277ec96f2c678585ea57273998197d6ecabf8d5b1d3977203"
+      not: >
+        Endeksa + Hürriyet Emlak '2019 Yılı 4. Çeyrek Kira Endeksi' (yayımlanmış rapor, ilan verisi). S3 kovası robots.txt için 403 AccessDenied
+        döndürüyor (dosya yok); sahibinden'deki gibi bir engel değil, ama tutucu davranılıp indirici bu dosyayı kendisi indirmez
+        (isinma_veri.Indirici robots.txt 403 ise reddeder). Dosya 20.12.2026'da elle, tek GET ile alındı ve sha256 ile sabitlendi.
+    ekonomist_endeksa_he_2020_1c:
+      url: "https://www.ekonomist.com.tr/haberler/kira-endeksi-2018den-bu-yana-ilk-defa-artti.html"
+      hedef: "ekonomist_kira_endeksi_2020q1.html"
+      sha256: "01f2aa1089322034732dd85b602906e09a2bf62fabccfd0b61989de59f652e31"
+      not: "Aynı Endeksa + Hürriyet Emlak serisinin 2020 1. çeyrek raporunun haber aktarımı (ikincil kaynak; sayfa tarihi 27.10.2022, veri dönemi 2020-1Ç). robots.txt izinli."
+    yayar_bursal_2019:
+      url: "https://dergipark.org.tr/tr/download/article-file/820211"
+      hedef: "yayar_bursal_2019_820211.pdf"
+      sha256: "ca328a0a9b217b2dd068d99102c3ac1bbfb45657dafbe7ca9d3dae87c27340f8"
+      sayfa_url: "https://dergipark.org.tr/tr/pub/itobiad/article/597554"
+      not: "Yayar ve Bursal (2019), 'Türkiye'de Konut Kira Fiyatlarının Hedonik Tahmini', İTOBİAD 8(3): 2010-2026. TÜİK HBS 2017 mikro verisi, 2.796 kiracı hane. robots.txt izinli; tek makale PDF'i."
+  varsayilan_hedef_alan_m2: 50      # sepet.yaml konut.alan_m2 ile aynı olmalı (testte denetlenir)
+  endeksa_yuvarlama: "kaynaktaki sayılar tam sayıya (TL/m2) ya da 2 ondalığa yuvarlanmıştır; oran aralığı yarım yuvarlama basamağından kurulur"
+  beyan:                       # doğrulanamayan, tek kaynaklı beyanlar: tabloya yazılır ama istatistiğe girmez
+    - kaynak: "Hürriyet (uzman beyanı; Ankara Üniversitesi Uygulamalı Bilimler Fakültesi dekanı)"
+      kapsam: "1+1 / tüm konutlar, m2 kira"
+      il: "Ankara"
+      donem: "bilinmiyor (haberde 'son bir yıl')"
+      oran: 1.80
+      url: "https://www.hurriyet.com.tr/haberleri/au-uygulamali-bilimler-fakultesi-dekani"
+      yontem: "uzman beyanı (veri seti ve dönem belirtilmemiş); arama sonucu özetinden, haber sayfası okunmadı (robots.txt ClaudeBot/Claude-Web/anthropic-ai'yi yasaklıyor)"
+      aciklama: "'1+1 konutların m2 kirası genel konut pazarından %80 yüksek' (Ankara). Sayfa okunamadığından dönem, kaynak ve yöntem doğrulanamadı."
+  # Endeksa il sayfaları (Kasım 2026, tüm konutlar) ile TCMB 2026-3Ç birim kirasının aynı tabana dönüştürülebilirlik kontrolü.
+  # Sayfalar JavaScript ile çiziliyor (ham HTML'de veri yok); değerler arama aracının sayfa özetinden alındı, tarihleri il bazında doğrulanamadı.
+  taban_kontrol:
+    - {il: "Ankara", endeksa_birim_kira: 291, endeksa_ort_buyukluk_m2: 117, url: "https://www.endeksa.com/tr/analiz/turkiye/ankara/endeks/kiralik/konut"}
+    - {il: "Bursa",  endeksa_birim_kira: 222, endeksa_ort_buyukluk_m2: 115, url: "https://www.endeksa.com/tr/analiz/turkiye/bursa/endeks/kiralik/konut"}
+    - {il: "Adana",  endeksa_birim_kira: 208, endeksa_ort_buyukluk_m2: 115, url: "https://www.endeksa.com/tr/analiz/turkiye/adana/endeks/kiralik/konut"}
+    - {il: "Iğdır",  endeksa_birim_kira: 166, endeksa_ort_buyukluk_m2: 110, url: "https://www.endeksa.com/tr/analiz/turkiye/igdir/endeks/kiralik/konut"}

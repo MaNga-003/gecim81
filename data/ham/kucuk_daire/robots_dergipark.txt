@@ -1,0 +1,108 @@
+# DergiPark robots.txt
+#
+# Yapay zekâ asistanları ve otomatik araçlar için arama kılavuzu: https://dergipark.org.tr/llms.txt
+# Search guide for AI assistants and automated tools: https://dergipark.org.tr/llms.txt
+#
+# Arama için etik kullanım ilkeleri
+# - Arama, kullanıcı adına yapılan tekil sorgular içindir; toplu veri çekme, tarama ya da arşivleme için kullanılmaz.
+# - Sorgular sırayla ve yavaş gönderilir (en çok iki saniyede bir); 429 yanıtında Retry-After süresi kadar beklenir.
+# - Bulunan makaleler kaynak gösterilerek aktarılır: makalenin DergiPark sayfasına bağlantı verilir, yazarlar ve dergi belirtilir.
+# - Her makalenin lisansına uyulur; tam metin PDF'leri toplu indirilmez.
+# - Araştırmacı profilleri kişisel veridir; kişi bilgisi toplanmaz, birleştirilmez ve profillemede kullanılmaz.
+# - Giriş gerektiren uçlar (dışa aktarma, makale özeti ve atıf API'si) otomatik araçlarla kullanılmaz.
+#
+# Ethical use of search
+# - Search is for individual queries made on behalf of a user, not for bulk harvesting, crawling or archiving.
+# - Send requests one at a time and slowly (at most one every two seconds); on 429, wait for Retry-After.
+# - Credit what you find: link to the article's DergiPark page and name its authors and journal.
+# - Respect each article's licence; do not bulk-download full-text PDFs.
+# - Researcher profiles are personal data; do not collect, combine or profile personal information.
+# - Do not use login-only endpoints (export, article abstract and citation API) from automated tools.
+
+User-agent: AhrefsBot
+Disallow: /
+
+# Kullanıcı adına çalışan asistanlar: arama JSON API'si açık; arama sayfaları ve özel alanlar kapalı.
+# Assistants acting for a user: the search JSON API is open; search pages and private areas are closed.
+User-agent: ChatGPT-User
+User-agent: Claude-User
+User-agent: Perplexity-User
+User-agent: Google-Agent
+User-agent: Google-GeminiNotebook
+User-agent: MistralAI-User
+User-agent: meta-externalfetcher
+User-agent: Amzn-User
+Disallow: /tr/search/api/article/
+Disallow: /en/search/api/article/
+Allow: /tr/search/api/
+Allow: /en/search/api/
+Allow: /tr/publisher-application/info
+Allow: /en/publisher-application/info
+Disallow: /search
+Disallow: /tr/search
+Disallow: /en/search
+Disallow: /login
+Disallow: /tr/login
+Disallow: /en/login
+Disallow: /tr/admin
+Disallow: /en/admin
+Disallow: /tr/journal/
+Disallow: /en/journal/
+Disallow: /tr/user/
+Disallow: /en/user/
+Disallow: /tr/editor
+Disallow: /en/editor
+Disallow: /tr/apply/
+Disallow: /en/apply/
+Disallow: /tr/application/
+Disallow: /en/application/
+Disallow: /tr/publisher-application
+Disallow: /en/publisher-application
+Disallow: /tr/subject/request/
+Disallow: /en/subject/request/
+Disallow: /tr/register
+Disallow: /en/register
+Disallow: /tr/resetting
+Disallow: /en/resetting
+Disallow: /api/
+Disallow: /oauth/
+Disallow: /edevlet/
+Disallow: /_uploader/
+Disallow: /_profiler/
+Disallow: /_wdt/
+
+User-agent: *
+Allow: /tr/publisher-application/info
+Allow: /en/publisher-application/info
+Disallow: /search
+Disallow: /tr/search
+Disallow: /en/search
+Disallow: /login
+Disallow: /tr/login
+Disallow: /en/login
+Disallow: /tr/admin
+Disallow: /en/admin
+Disallow: /tr/journal/
+Disallow: /en/journal/
+Disallow: /tr/user/
+Disallow: /en/user/
+Disallow: /tr/editor
+Disallow: /en/editor
+Disallow: /tr/apply/
+Disallow: /en/apply/
+Disallow: /tr/application/
+Disallow: /en/application/
+Disallow: /tr/publisher-application
+Disallow: /en/publisher-application
+Disallow: /tr/subject/request/
+Disallow: /en/subject/request/
+Disallow: /tr/register
+Disallow: /en/register
+Disallow: /tr/resetting
+Disallow: /en/resetting
+Disallow: /api/
+Disallow: /oauth/
+Disallow: /edevlet/
+Disallow: /_uploader/
+Disallow: /_profiler/
+Disallow: /_wdt/

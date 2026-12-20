@@ -8,14 +8,16 @@ Akış (her adım ilgili modülde, bu dosya yalnızca bağlar):
     2. sepet.py      : 43 kalemli aylık sepet; ara_toplam x 1,05 = net_ihtiyac_tl (beklenmedik gider payı).
     3. vergi.py      : net_ihtiyac_tl yıllık ortalama net hedefi sayılır; 2026 vergi-SGK kurallarıyla brüt maaş.
     4. Kira aralığı  : kira alt90 ve ust90 değerleriyle sepet ve brütleştirme yeniden çalışır (net_alt90, net_ust90,
-                       brut_alt90, brut_ust90). Gözlenen 74 ilde aralık sıfır genişliktedir.
+                       brut_alt90, brut_ust90). Gözlenen 74 ilde aralık sıfır genişliktedir; küçük daire primi
+                       uygulanıyorsa (config konut.kucuk_daire_primi) uçlar prim aralığının uçlarıyla da çarpılır.
 
 Çıktılar (cikti/):
     maas_81_il.csv       HAM değerler (tam duyarlık) + *_10 sütunları (10 TL'ye yuvarlı sunum)
     maas_81_il.xlsx      'Sunum' sayfası (10 TL'ye yuvarlı), 'Ham' sayfası (tam duyarlık), 'Notlar' sayfası
     kalem_dokumu.csv     uzun biçim: il x kalem (43 kalem) tutarları; gıda 30 kalemi ayrı ayrı
 
-Hane (v2): kisi_sayisi parametresi hesapla()'da durur, v1'de yalnızca 1 (sepet.il_sepeti NotImplementedError verir).
+Hane: hesapla(hane_tipi='y2c2') 10 hane tipinden birini hesaplar (varsayılan 'y1c0' = tek kişi, çıktı bayt bayt eskidir;
+gecim81/hane.py, docs/HANE_YONTEMI.md). `kisi_sayisi` eski parametredir, yalnızca 1 (başkası NotImplementedError).
 
 Kira dosyası yoksa (cikti/kira_81_il.csv; üretimi: python -m gecim81.kira) AutoGluon'suz taban çizgisi tablosu
 YEDEK olarak hesaplanır ve kira_kaynagi sütununda açıkça işaretlenir; sessizce kullanılmaz.
@@ -109,19 +111,22 @@ def _sepet_uret(kira_m2: pd.Series, plaka: pd.Series, **kw) -> tuple[pd.DataFram
 
 
 def hesapla(kira: pd.DataFrame, kisi_sayisi: int = KISI_SAYISI_V1, *, fiyatlar=None, bsgp=None, tufe=None,
-            cfg: dict | None = None, brut_hassasiyet: float = 0.01) -> tuple[pd.DataFrame, pd.DataFrame]:
+            cfg: dict | None = None, brut_hassasiyet: float = 0.01,
+            hane_tipi: str = "y1c0") -> tuple[pd.DataFrame, pd.DataFrame]:
     """Kira tablosundan 81 il için net ve brüt maaş.
 
     Döner: (sonuc, dokum). sonuc: SONUC_SUTUNLARI sütunları (HAM, yuvarlanmamış), 81 satır, plakaya göre sıralı.
     dokum: uzun biçim (plaka, il, kalem, grup, tutar_tl, yontem).
-    kisi_sayisi != 1: NotImplementedError (hane sürümü v2).
+    kisi_sayisi != 1: NotImplementedError (hane için hane_tipi). hane_tipi != 'y1c0': o hane tipinin sepeti; brut_aylik
+    TEK gelirli brüttür (iki eşit gelir brütü gecim81.hane.hane_tablosu'ndadır).
     """
     if kisi_sayisi != KISI_SAYISI_V1:
-        raise NotImplementedError("Yalnızca 1 kişi destekleniyor; hane (çok kişi) sürümü v2.")
-    kw = dict(fiyatlar=fiyatlar, bsgp=bsgp, tufe=tufe, cfg=cfg)
+        raise NotImplementedError("kisi_sayisi yalnızca 1; hane (çok kişi) için hane_tipi kullanın (gecim81.hane).")
+    kw = dict(fiyatlar=fiyatlar, bsgp=bsgp, tufe=tufe, cfg=cfg, hane_tipi=hane_tipi)
     uzun, genis = _sepet_uret(kira["kira_m2"], kira["plaka"], **kw)
-    _, genis_alt = _sepet_uret(kira["alt90"], kira["plaka"], **kw)
-    _, genis_ust = _sepet_uret(kira["ust90"], kira["plaka"], **kw)
+    # Kira aralığı: kira tahmininin uçları x küçük daire priminin uçları (prim 'yok' iken 1,0; en geniş zarf)
+    _, genis_alt = _sepet_uret(kira["alt90"], kira["plaka"], prim_ucu="alt", **kw)
+    _, genis_ust = _sepet_uret(kira["ust90"], kira["plaka"], prim_ucu="ust", **kw)
 
     k = kira.set_index("plaka")
     g = genis.set_index("plaka")

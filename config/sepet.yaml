@@ -78,6 +78,24 @@ konut:
     eksik_il_yedegi: "Ardahan, Bayburt, Bingöl, Gümüşhane, Hakkari, Şırnak, Tunceli: ML modülü tahmin eder (docs/ARASTIRMA.md bölüm 4.4)"
     bsgp_olcekleme: false            # il verisi var; ayrıca PLI ile çarpılmaz (çifte sayım)
     kucuk_konut_duzeltmesi: 1.0      # v1'de düzeltme yok; zayıflık olarak belgelendi
+  # Küçük daire kira primi: kira = alan x TCMB birim kira x kucuk_konut_duzeltmesi x prim. Karar kuralı ve sonuç:
+  # docs/KUCUK_DAIRE_KIRA.md (kural maaş sonuçlarından önce, kanıt toplandıktan sonra yazıldı; kanıt koşulları sağlanmadığı için 'yok'). Kural koşulları
+  # gecim81/kucuk_daire.py ile veriden makineyle değerlendirilir (cikti/kucuk_daire_karar.csv); testte karar 'uygula'
+  # değilse yöntem 'yok' olmak zorundadır. 'yok' eski çıktıyı bayt bayt verir (tests/test_kucuk_daire.py).
+  # KULLANICI KARARI (2026-12-20): kanıt kuralı 'uygulanmaz' dedi (cikti/kucuk_daire_karar.csv), ama 'prim yok' da
+  # 1,0'lık örtük bir tahmin olduğu için kullanıcı docs/KUCUK_DAIRE_KIRA.md 5.6'daki B seçeneğini seçti: temkinli
+  # ulusal prim 1,10. Aralık: alt 1,0 (prim yok), üst 1,456 (Endeksa 50 m2 eşdeğeri). Kanıt kuralı değiştirilmedi.
+  # HANE İÇİN NOT: prim yalnızca KÜÇÜK (1+1) konut içindir. Endeksa 2019-4Ç'de 2+1 (95 m2) birim kirası tüm konutlarla
+  # aynıdır (12 TL / 12 TL = 1,0), TCMB standardı da 100 m2'dir; 2+1 ve üstü evlerde prim 1,0 olmalı.
+  kucuk_daire_primi:
+    yontem: ulusal                   # yok | ulusal | bolge
+    kullanici_karari: "2026-12-20 B seçeneği: temkinli prim 1,10 (kanıt kuralı 'uygulanmaz' dedi; bilinçli geçersiz kılma)"
+    ulusal:                          # yontem: ulusal -> her ilde aynı çarpan; oran nokta, alt/ust kira aralığı için
+      oran: 1.10
+      alt: 1.0
+      ust: 1.456
+    bolge:                           # yontem: bolge -> İBBS-2 koduna göre çarpan; eksik bölgede hata verir
+      oranlar: {}                    # örnek: {TR51: {oran: 1.2, alt: 1.1, ust: 1.3}}
   aidat:
     aylik_tl: 0
     kaynak_turu: oneri

@@ -359,6 +359,17 @@ class IndirmeHatasi(Exception):
     pass
 
 
+def robots_ayristir(durum: int, icerik_tipi: str | None, metin: str) -> urllib.robotparser.RobotFileParser | None:
+    """robots.txt yanıtını kurala çevirir (indir.Istemci ve market.py ortak kullanır). Kural yoksa None (kısıt yok):
+    200 dışı durum (404, 4xx, 5xx), boş gövde ya da robots yerine HTML (SPA) dönen siteler. Aksi halde ayrıştırılmış kural."""
+    tip = (icerik_tipi or "").lower()
+    if durum == 200 and "html" not in tip and (metin or "").strip() and not metin.lstrip().startswith("<"):
+        rp = urllib.robotparser.RobotFileParser()
+        rp.parse(metin.splitlines())
+        return rp
+    return None
+
+
 class Istemci:
     """requests.Session sarmalayıcısı: genel User-Agent, istekler arası bekleme, yeniden deneme,
     robots.txt uyumu. Testlerde 'oturum' sahte nesneyle değiştirilebilir."""
@@ -393,14 +404,8 @@ class Istemci:
             try:
                 self._bekle()
                 r = self.oturum.get(kok + "/robots.txt", timeout=self.genel["zaman_asimi_sn"])
-                tip = (r.headers.get("Content-Type") or "").lower()
-                metin = r.text if r.status_code == 200 else ""
-                # Bazı siteler robots.txt yerine HTML (SPA) ya da boş yanıt döndürür: kural yok sayılır.
-                if r.status_code == 200 and "html" not in tip and metin.strip() \
-                        and not metin.lstrip().startswith("<"):
-                    rp = urllib.robotparser.RobotFileParser()
-                    rp.parse(metin.splitlines())
-                    self._robots[kok] = rp
+                self._robots[kok] = robots_ayristir(
+                    r.status_code, r.headers.get("Content-Type"), r.text if r.status_code == 200 else "")
             except Exception:
                 self._robots[kok] = None
         rp = self._robots[kok]

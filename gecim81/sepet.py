@@ -6,8 +6,9 @@ docs/SEPET_YONTEMI.md.
 
 Kalem türleri ve il düzeyine çıkarma kuralı (her kalemde fiyat farkı TEK kez sayılır):
 
-1. KİRA          = alan_m2 x TCMB birim kira (TL/m2). Kira zaten il verisidir; BSGP ile ÇARPILMAZ
-                   (BSGP 'Konut' grubu kirayı içerir; çarparsak çifte sayım olur).
+1. KİRA          = alan_m2 x TCMB birim kira (TL/m2) x küçük daire primi (config konut.kucuk_daire_primi;
+                   'yok' iken 1,0, karar kuralı docs/KUCUK_DAIRE_KIRA.md). Kira zaten il verisidir; BSGP ile
+                   ÇARPILMAZ (BSGP 'Konut' grubu kirayı içerir; çarparsak çifte sayım olur).
 2. ENERJİ        = miktar x TÜİK ortalama fiyat (en son ay, ulusal). Elektrik ve doğalgaz tarifesi
                    ülke geneli tektir, BSGP ile ölçeklenmez (config: bsgp_grubu null). Doğalgaz MİKTARI
                    config iklim_olcekleme.yontem'e göre ilin ısınma gün-derecesiyle (HDD) ölçeklenir
@@ -32,7 +33,9 @@ Fiyat açığı: TÜİK ortalama fiyat tablosunda gıda ve su YOKTUR (config fiy
 kaynaktan, kaynak ve tarihli bir tabloyla (data/gida_fiyat.csv) ya da `fiyatlar` parametresiyle
 verilmelidir. Eksikse hesap FiyatKaynagiYok ile durur; sessizce tahmin yazılmaz.
 
-Hane (v2): kisi_sayisi parametresi vardır, v1'de yalnızca 1 desteklenir.
+Hane: `hane_tipi` parametresi (y1c0 ... y2c4; varsayılan y1c0 = tek kişi, eski hesap aynen). Hane ölçekleri
+gecim81/hane.py ve config/hane.yaml içindedir (docs/HANE_YONTEMI.md); burada yalnızca mevcut hesaba çarpan olarak
+uygulanır. Tek kişide hiçbir çarpan uygulanmaz: çıktı bayt bayt eskidir. `kisi_sayisi` eski parametredir, yalnızca 1.
 """
 from __future__ import annotations
 
@@ -46,6 +49,7 @@ import pandas as pd
 import yaml
 
 from . import CONFIG_DIZINI, KISI_SAYISI_V1, VERI_DIZINI
+from . import hane as _hane
 from . import isinma as _isinma
 from .anahtar import anahtar
 from .veri import BSGP_GRUPLARI, HBS_GRUPLARI, oku_bsgp_grup, oku_hbs_gelir_dilimi, oku_tufe_ortalama_fiyat
@@ -225,6 +229,59 @@ def il_endeksleri(bsgp: pd.DataFrame | None = None) -> pd.DataFrame:
     return m.sort_values("plaka").reset_index(drop=True)
 
 
+PRIM_UCLARI = ("oran", "alt", "ust")
+PRIM_YONTEMLERI = ("yok", "ulusal", "bolge")
+
+
+def _prim_uclari_oku(b: dict, ad: str) -> dict[str, float]:
+    """{oran, alt, ust} bloğunu doğrular: 0 < alt <= oran <= ust, hepsi sonlu."""
+    try:
+        v = {u: float(b[u]) for u in PRIM_UCLARI}
+    except (KeyError, TypeError, ValueError) as e:
+        raise SepetHatasi(f"{ad}: oran, alt ve ust sayı olarak verilmeli ({e!r})") from e
+    if not all(math.isfinite(x) and x > 0 for x in v.values()) or not (v["alt"] <= v["oran"] <= v["ust"]):
+        raise SepetHatasi(f"{ad}: 0 < alt <= oran <= ust olmalı, gelen {v}")
+    return v
+
+
+def kucuk_daire_primi_il(cfg: dict, ibbs2_kodlari, ucu: str = "oran") -> np.ndarray:
+    """Her il için kira çarpanı (küçük daire primi). config konut.kucuk_daire_primi.yontem:
+
+        yok    : her ilde 1,0 (eski çıktı bayt bayt aynı kalır; karar kuralı docs/KUCUK_DAIRE_KIRA.md)
+        ulusal : ulusal.oran / alt / ust her ilde aynı
+        bolge  : bolge.oranlar[<İBBS-2 kodu>] = {oran, alt, ust}; eksik bölgede hata (sessiz 1,0 yok)
+
+    ucu: 'oran' (nokta), 'alt' ya da 'ust' (prim belirsizliğinin uçları; kira aralığı için).
+    """
+    if ucu not in PRIM_UCLARI:
+        raise SepetHatasi(f"prim ucu {PRIM_UCLARI} içinden olmalı, gelen {ucu!r}")
+    n = len(ibbs2_kodlari)
+    b = cfg["konut"].get("kucuk_daire_primi") or {"yontem": "yok"}
+    yontem = b.get("yontem", "yok")
+    if yontem not in PRIM_YONTEMLERI:
+        raise SepetHatasi(f"kucuk_daire_primi.yontem {PRIM_YONTEMLERI} içinden olmalı, gelen {yontem!r}")
+    if yontem == "yok":
+        return np.ones(n)
+    if yontem == "ulusal":
+        return np.full(n, _prim_uclari_oku(b.get("ulusal") or {}, "kucuk_daire_primi.ulusal")[ucu])
+    oranlar = (b.get("bolge") or {}).get("oranlar") or {}
+    cikis = np.empty(n)
+    for i, kod in enumerate(ibbs2_kodlari):
+        if kod not in oranlar:
+            raise SepetHatasi(f"kucuk_daire_primi.bolge.oranlar içinde {kod!r} bölgesi yok")
+        cikis[i] = _prim_uclari_oku(oranlar[kod], f"kucuk_daire_primi.bolge.oranlar[{kod}]")[ucu]
+    return cikis
+
+
+def _hane_plani(hane_tipi, cfg: dict, hane_yolu: bool = False):
+    """hane_tipi -> hane.HanePlani; tek kişide (y1c0) None (eski hesap aynen çalışır)."""
+    if not isinstance(hane_tipi, str):      # HanePlani (duck typing: `python -m gecim81.hane` modülü iki kez yükler)
+        return hane_tipi
+    if hane_tipi == _hane.VARSAYILAN and not hane_yolu:
+        return None
+    return _hane.plan(hane_tipi, cfg)
+
+
 def _kira_dogrula(kira_tablosu: pd.DataFrame, plakalar: pd.Series) -> pd.Series:
     if not {"plaka", "kira_m2"} <= set(kira_tablosu.columns):
         raise SepetHatasi("kira_tablosu 'plaka' ve 'kira_m2' sütunlarını içermeli")
@@ -245,18 +302,25 @@ def il_sepeti(kira_tablosu: pd.DataFrame, kisi_sayisi: int = KISI_SAYISI_V1, *,
               fiyatlar=None, bsgp: pd.DataFrame | None = None,
               tufe: dict[str, float] | None = None,
               cfg: dict | None = None,
-              oran_ustune_yaz: dict[str, float] | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Her il için tek kişilik aylık sepet.
+              oran_ustune_yaz: dict[str, float] | None = None,
+              prim_ucu: str = "oran",
+              hane_tipi="y1c0", hane_yolu: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Her il için aylık sepet (varsayılan tek kişi; hane_tipi ile 10 hane tipinden biri).
 
     Parametreler
         kira_tablosu : DataFrame [plaka, kira_m2] (TL/m2 aylık); 81 ilin hepsi dolu olmalı.
-        kisi_sayisi  : v1'de yalnızca 1 (başkası NotImplementedError, v2).
+        kisi_sayisi  : eski parametre, yalnızca 1 (başkası NotImplementedError; hane için hane_tipi kullanın).
         fiyatlar     : gıda ve su ULUSAL fiyatları: None (data/gida_fiyat.csv) | {id: TL/birim} | DataFrame.
         bsgp         : BSGP grup tablosu (varsayılan oku_bsgp_grup(2024)).
         tufe         : {madde adı: TL} (varsayılan tufe_son_fiyatlar()).
         cfg          : config sözlüğü (varsayılan config/sepet.yaml).
         oran_ustune_yaz : {göreli kalem id: oran}; HBS'den hesaplanan oranın yerine geçer. Yalnızca duyarlılık
                        ölçümü içindir (gecim81.duyarlilik); varsayılan None: hesap değişmez.
+        prim_ucu     : küçük daire priminin ucu ('oran' nokta, 'alt', 'ust'); yalnızca config
+                       konut.kucuk_daire_primi.yontem 'yok' değilse etkilidir (hesapla kira aralığı için kullanır).
+        hane_tipi    : 'y1c0' (varsayılan, tek kişi: eski hesap aynen) | 'y1c1' ... 'y2c4' | hane.HanePlani (duyarlılık).
+        hane_yolu    : True ise y1c0 da hane formülleriyle çalışır (yalnızca test: çarpanlar tam 1,0 olduğundan
+                       sonuç eskisiyle ulp düzeyinde aynıdır).
 
     Döner: (uzun, genis)
         uzun  : plaka, il, kalem, grup, tutar_tl, yontem. Her il için gıdanın 30 satırı ayrı ayrıdır.
@@ -265,10 +329,11 @@ def il_sepeti(kira_tablosu: pd.DataFrame, kisi_sayisi: int = KISI_SAYISI_V1, *,
                 ara_toplam_tl (beklenmedik gider payı öncesi), net_ihtiyac_tl (= ara_toplam x 1,05).
     """
     if kisi_sayisi != KISI_SAYISI_V1:
-        raise NotImplementedError("Yalnızca 1 kişi destekleniyor; hane (çok kişi) sürümü v2.")
+        raise NotImplementedError("kisi_sayisi yalnızca 1; hane (çok kişi) için hane_tipi kullanın (gecim81.hane).")
     cfg = cfg or yukle_config()
     if cfg["parametreler"]["kisi_sayisi"] != KISI_SAYISI_V1:
-        raise NotImplementedError("config parametreler.kisi_sayisi v1'de 1 olmalı.")
+        raise NotImplementedError("config parametreler.kisi_sayisi 1 olmalı (hane tipi hane.yaml'dadır).")
+    hp = _hane_plani(hane_tipi, cfg, hane_yolu)    # None: tek kişi, hiçbir ölçek uygulanmaz
 
     fiyat = _fiyatlari_coz(fiyatlar, cfg)
     tufe = tufe_son_fiyatlar(cfg) if tufe is None else tufe
@@ -285,7 +350,12 @@ def il_sepeti(kira_tablosu: pd.DataFrame, kisi_sayisi: int = KISI_SAYISI_V1, *,
     if kc["kira"]["bsgp_olcekleme"]:
         raise SepetHatasi("config konut.kira.bsgp_olcekleme true olamaz (çifte sayım)")
     kira_m2 = _kira_dogrula(kira_tablosu, plaka).to_numpy(float)
-    satirlar.append(("kira", "konut", "tcmb_birim_kira", kc["alan_m2"] * kira_m2 * kc["kira"]["kucuk_konut_duzeltmesi"]))
+    prim = kucuk_daire_primi_il(cfg, endeks["ibbs2_kodu"].to_numpy(), prim_ucu)   # 'yok': 1,0 (çıktı değişmez)
+    alan_m2 = kc["alan_m2"]
+    if hp is not None:      # hane: oda kuralından gelen m2 ve m2'ye göre sönümlenen prim
+        alan_m2, prim = hp.m2, hp.prim_carpani(prim)
+    satirlar.append(("kira", "konut", "tcmb_birim_kira",
+                     alan_m2 * kira_m2 * kc["kira"]["kucuk_konut_duzeltmesi"] * prim))
     satirlar.append(("aidat", "konut", "sabit", np.full(n, float(kc["aidat"]["aylik_tl"]))))
 
     # 2) Enerji ve su: ulusal tarife, ölçekleme yok.
@@ -298,17 +368,30 @@ def il_sepeti(kira_tablosu: pd.DataFrame, kisi_sayisi: int = KISI_SAYISI_V1, *,
         if kimlik == "dogalgaz" and _isinma.yontem_ayari(cfg) != "sabit_ulusal":
             # il bazında ısınma ölçeklemesi (docs/ISINMA_YONTEMI.md); ulusal ortalama 48,1 m3 korunur
             miktar = _isinma.il_gaz_m3(cfg, plaka.to_numpy())
+        if hp is not None and kimlik == "elektrik":
+            miktar = miktar * hp.kisi_olcegi                       # 132 x n^epsilon
+        elif hp is not None:
+            taban = _isinma.taban_payi() * float(b[anahtar_])      # sıcak su ve pişirme (yaz tabanı)
+            miktar = _hane.dogalgaz_m3(hp, miktar, taban)           # taban x n^epsilon + isinma x m2/50
         satirlar.append((kimlik, "enerji_su", "normatif_tufe", miktar * float(tufe[b["tufe_maddesi"]])))
-    satirlar.append(("su", "enerji_su", "normatif_dis_fiyat", np.full(n, es["su"]["miktar_aylik"] * fiyat["su"])))
+    su_m3 = es["su"]["miktar_aylik"] * (1 if hp is None else hp.n)   # su kişi başı, doğrusal
+    satirlar.append(("su", "enerji_su", "normatif_dis_fiyat", np.full(n, su_m3 * fiyat["su"])))
 
     # 3) Gıda: ulusal fiyat x PLI_gida. Ulusal toplam (PLI'sız) göreli kalemlerin çapasıdır.
-    gida_ulusal = 0.0
+    gida_ulusal = 0.0          # TEK kişilik ulusal gıda: göreli kalemlerin çapası (hanede de aynı)
+    hane_gida_ulusal = 0.0     # hane gıdası (yalnızca hane; gıda katsayısının payı)
     gida_satirlari = []
     for k in cfg["gida"]["kalemler"]:
         ulusal = k["aylik_miktar"] * fiyat[k["id"]]
         gida_ulusal += ulusal
-        gida_satirlari.append((k["id"], "gida", "normatif_dis_fiyat", ulusal * pli(k["bsgp_grubu"])))
+        if hp is not None:
+            hulusal = ulusal * hp.gida_carpani(k["tuber_grubu"])
+            hane_gida_ulusal += hulusal
+            gida_satirlari.append((k["id"], "gida", "normatif_dis_fiyat", hulusal * pli(k["bsgp_grubu"])))
+        else:
+            gida_satirlari.append((k["id"], "gida", "normatif_dis_fiyat", ulusal * pli(k["bsgp_grubu"])))
     satirlar.extend(gida_satirlari)
+    gida_katsayisi = hane_gida_ulusal / gida_ulusal if hp is not None else 1.0
 
     # 4) Göreli kalemler: gida_TL_ulusal x oran x PLI_g (ulusal pay + grup endeksi; modül başlığına bakın).
     oranlar = gorece_oranlar(cfg)
@@ -326,9 +409,14 @@ def il_sepeti(kira_tablosu: pd.DataFrame, kisi_sayisi: int = KISI_SAYISI_V1, *,
         alt = k.get("normatif_alternatif")
         if alt and alt.get("etkin"):
             tutar = alt["binis_sayisi_ay"] * fiyat["toplu_tasima_binis"] * pli(k["bsgp_grubu"])
+            if hp is not None:
+                tutar = tutar * hp.gorece_olcek(k["id"], gida_katsayisi)
             satirlar.append((k["id"], "diger", "normatif_dis_fiyat", tutar))
         else:
-            satirlar.append((k["id"], "diger", "gorece_hbs_bsgp", gida_ulusal * oranlar[k["id"]] * pli(k["bsgp_grubu"])))
+            tutar = gida_ulusal * oranlar[k["id"]] * pli(k["bsgp_grubu"])
+            if hp is not None:      # çapa tek kişilik gıda; hane ölçeği bir kez girer (docs/HANE_YONTEMI.md 5.1)
+                tutar = tutar * hp.gorece_olcek(k["id"], gida_katsayisi)
+            satirlar.append((k["id"], "diger", "gorece_hbs_bsgp", tutar))
 
     uzun = pd.concat([
         pd.DataFrame({"plaka": plaka.to_numpy(), "il": il.to_numpy(), "kalem": kalem, "grup": grup,
@@ -359,4 +447,4 @@ def _genis_ozet(uzun: pd.DataFrame, cfg: dict) -> pd.DataFrame:
 
 
 __all__ = ["il_sepeti", "yukle_config", "tufe_son_fiyatlar", "ek_fiyatlari_oku", "gorece_oranlar",
-           "il_endeksleri", "SepetHatasi", "FiyatKaynagiYok", "UZUN_SUTUNLAR", "EK_FIYAT_YOLU"]
+           "il_endeksleri", "kucuk_daire_primi_il", "SepetHatasi", "FiyatKaynagiYok", "UZUN_SUTUNLAR", "EK_FIYAT_YOLU"]

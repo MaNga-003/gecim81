@@ -28,7 +28,7 @@ api:
   kullanici_araci: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
   bekleme_sn: 1.2            # ardışık iki AĞ isteği arasındaki en az süre (görev: >= 1 sn)
   zaman_asimi_sn: 45
-  deneme_sayisi: 3           # yalnızca bağlantı hatası, 429 ve 5xx için; 4xx (429 hariç) yeniden denenmez
+  deneme_sayisi: 3           # yalnızca bağlantı hatası ve 5xx için; 4xx yeniden denenmez; 429 (ve HTML engel/captcha sayfası) yeniden denenmez, durur
   geri_cekilme_sn: 6.0       # denemeler arası bekleme (her denemede katlanır)
   mesafe_km: 10              # il merkezi çevresi; API en yakın 60 şubeyi (zincir başına en çok 10) döndürür
   sayfa_boyutu: 24           # API bir sayfada en çok 24 ürün verir (size>24 işe yaramaz)

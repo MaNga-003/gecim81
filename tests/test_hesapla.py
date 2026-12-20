@@ -102,8 +102,10 @@ def test_dokum_sonuc_ile_tutarli(sonuc, dokum):
 
 
 def test_kira_alan_ve_birim_kirayla_tutarli(sonuc):
-    alan = sepet.yukle_config()["konut"]["alan_m2"]
-    np.testing.assert_allclose(sonuc["kira"], alan * sonuc["kira_m2"], rtol=1e-9)
+    c = sepet.yukle_config()
+    alan, duz = c["konut"]["alan_m2"], c["konut"]["kira"]["kucuk_konut_duzeltmesi"]
+    prim = sepet.kucuk_daire_primi_il(c, sonuc["ibbs2"])          # kullanıcı kararı 2026-12-20: ulusal 1,10
+    np.testing.assert_allclose(sonuc["kira"], alan * sonuc["kira_m2"] * duz * prim, rtol=1e-9)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -131,8 +133,13 @@ def test_kira_araligi_sirali(sonuc):
     gozlenen = sonuc["kira_kaynagi"] == "TCMB"
     assert gozlenen.sum() == 74, f"gözlenen il sayısı {gozlenen.sum()}"
     g = sonuc[gozlenen]
-    np.testing.assert_allclose(g["net_alt90"], g["net_aylik"], rtol=1e-12)
-    np.testing.assert_allclose(g["net_ust90"], g["net_aylik"], rtol=1e-12)
+    # Gözlenen illerde kira aralığı sıfırdır; aralık yalnızca küçük daire priminin uçlarından gelir
+    pr = sepet.yukle_config()["konut"]["kucuk_daire_primi"]
+    if pr["yontem"] == "yok" or pr["ulusal"]["alt"] == pr["ulusal"]["ust"]:
+        np.testing.assert_allclose(g["net_alt90"], g["net_aylik"], rtol=1e-12)
+        np.testing.assert_allclose(g["net_ust90"], g["net_aylik"], rtol=1e-12)
+    else:
+        assert (g["net_ust90"] > g["net_alt90"]).all()
     m = sonuc[~gozlenen]
     assert len(m) == 7
     assert (m["net_ust90"] > m["net_alt90"]).all(), "model tahmini illerde aralık genişlemeli"
@@ -142,7 +149,10 @@ def test_aralik_tamamen_kiradan_gelir(sonuc, kira):
     """Net kirada doğrusaldır: ust90 - alt90 farkı = 1,05 x alan x (ust90_kira_m2 - alt90_kira_m2); kira dışı etkisiz."""
     cfg = sepet.yukle_config()
     alan, carpan = cfg["konut"]["alan_m2"], cfg["parametreler"]["beklenmedik_gider_carpani"]
-    beklenen = carpan * alan * (kira["ust90"] - kira["alt90"]).to_numpy()
+    duz = cfg["konut"]["kira"]["kucuk_konut_duzeltmesi"]
+    p_alt = sepet.kucuk_daire_primi_il(cfg, sonuc["ibbs2"], "alt")
+    p_ust = sepet.kucuk_daire_primi_il(cfg, sonuc["ibbs2"], "ust")
+    beklenen = carpan * alan * duz * (kira["ust90"].to_numpy() * p_ust - kira["alt90"].to_numpy() * p_alt)
     np.testing.assert_allclose((sonuc["net_ust90"] - sonuc["net_alt90"]).to_numpy(), beklenen, atol=1e-6)
 
 
@@ -194,9 +204,9 @@ def test_deterministik(kira, fiyatlar, sonuc, dokum):
     pd.testing.assert_frame_equal(dokum, d2, check_exact=True)
 
 
-def test_kira_oku_dosyasi_olmayan_yol_hata():
+def test_kira_oku_dosyasi_olmayan_yol_hata(tmp_path):
     with pytest.raises(hesapla.HesapHatasi):
-        hesapla.kira_oku("C:/yok/yok/kira.csv")
+        hesapla.kira_oku(tmp_path / "yok" / "kira.csv")
 
 
 def test_kisi_sayisi_v1_sinirli(kira, fiyatlar):
@@ -306,7 +316,7 @@ def test_turkis_oran_ankara(maas_csv, kars):
 
 
 @gercek_fiyat
-@pytest.mark.xfail(strict=True, reason="Önceden konan +-%25 Türk-İş ölçütü sağlanmıyor (Ankara oranı ~0,645, fark ~-%35); "
+@pytest.mark.xfail(strict=True, reason="Önceden konan +-%25 Türk-İş ölçütü sağlanmıyor (Ankara oranı ~0,673, fark ~-%33); "
                                        "dışarıdan doğrulanmadı, eşik gevşetilmedi")
 def test_turkis_esik_yuzde25_disaridan_dogrulanmadi(kars):
     """Önceden konan ölçüt: Ankara neti Türk-İş bekâr çalışan tutarının +-%25'i içinde olmalı (config esik_oran).
@@ -344,7 +354,7 @@ def test_markdown_uretilir_ve_bolumler_var(maas_csv, kars):
 # ---------------------------------------------------------------------------------------------
 # Dış değer hesaba girmiyor
 # ---------------------------------------------------------------------------------------------
-HESAP_MODULLERI = ["hesapla", "sepet", "vergi", "kira", "market", "veri", "anahtar"]
+HESAP_MODULLERI = ["hesapla", "sepet", "vergi", "kira", "market", "veri", "anahtar", "hane"]
 DIS_DEGERLER = ["50998", "128690", "39507", "karsilastirma", "karsilastir"]
 
 
@@ -485,7 +495,8 @@ def test_kira_modeli_etkisi_iller_ve_dogrusallik(kira_etkisi, sonuc):
     assert alan == 50.0
     fark_m2 = kira_etkisi["kira_m2_b3"] - kira_etkisi["kira_m2_secilen"]
     # kira doğrusal girer: net farkı = m2 farkı x alan x 1,05
-    assert kira_etkisi["net_fark_tl"].to_numpy() == pytest.approx((fark_m2 * alan * 1.05).to_numpy(), rel=1e-9)
+    prim = float(sepet.kucuk_daire_primi_il(sepet.yukle_config(), ["TR10"])[0])   # ulusal prim (kullanıcı kararı 1,10)
+    assert kira_etkisi["net_fark_tl"].to_numpy() == pytest.approx((fark_m2 * alan * 1.05 * prim).to_numpy(), rel=1e-9)
     # taban net, hesapla çıktısıyla aynı
     s = sonuc.set_index("plaka")
     for r in kira_etkisi.itertuples():

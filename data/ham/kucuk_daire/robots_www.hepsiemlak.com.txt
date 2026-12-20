@@ -1,0 +1,529 @@
+#
+# MMMNdhyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyhdNMMM
+# MNyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyNM
+# myyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyym
+# yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+# yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+# yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+# yyyyyyyyyyyyyyyyyyyyyys/`-oyyyyyyyyyyyyyyyyyyyyyyy
+# yyyyyyyyyyyyyyyyyyyys+`    -oyyyyyyyyyyyyyyyyyyyyy
+# yyyyyyyyyyyyyyyyyys+`        -oyyyyyyyyyyyyyyyyyyy
+# yyyyyyyyyyyyyyyys+`            -oyyyyyyyyyyyyyyyyy
+# yyyyyyyyyyyyyys+`                -oyyyyyyyyyyyyyyy
+# yyyyyyyyyyyys+`         `          -oyyyyyyyyyyyyy
+# yyyyyyyyyys+`         `+ss:          -oyyyyyyyyyyy
+# yyyyyyyys+`         `+syyyys:          -oyyyyyyyyy
+# yyyyyys+`         `+syyyyyyyys:          -oyyyyyyy
+# yyyys+`         `+yyyyyyyyyyyyys:          -oyyyyy
+# yyyy+`        `+syyyyyyyyyyyyyyyys:         .syyyy
+# yyyyys/`    `+syyyyyyyyyyyyyyyyyyyys:     .+yyyyyy
+# yyyyyyys/``+syyyyyyyyyyyyyyyyyyyyyyyys: .+yyyyyyyy
+# yyyyyyyyyssyyyyyyyyyyyyyyyyyyyyyyyyyyyysyyyyyyyyyy
+# yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+# yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+# myyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyym
+# MNyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyNM
+# MMMNdhyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyhdNMMM
+#
+User-agent: *
+Allow: /
+
+# Version 1.7.0 - Updated: 18.09.2026
+
+# Projects Section
+Disallow: /projeler/account*
+Disallow: /projeler/*?*
+Disallow: /projeler/*&*
+Disallow: /projeler/*login
+Disallow: /projeler/*/category/
+Disallow: /projeler/*/chat
+
+# General Query & Technical Parameters
+Disallow: /*mainCategory=*
+Disallow: /*?rsc=*
+Disallow: /*&rsc=*
+Disallow: /*rscid=*
+Disallow: /*?p=*
+Disallow: /*&p=*
+Disallow: /*emlak?q=*
+Disallow: /*?q=*
+Disallow: /*&q=*
+Disallow: /*?seo=*
+Disallow: /*&seo=*
+Disallow: /*?new=*
+Disallow: /*&new=*
+Disallow: /*?amp=*
+Disallow: /*&amp=*
+Disallow: /*psafe_param*
+Disallow: /*fillIntentUrls=*
+Disallow: /*view=catalog*
+Disallow: /*view=list*
+Disallow: /*redirect=list*
+Disallow: /*/feed*
+Disallow: /*ilandurumu=*
+
+# Faceted Filter Parameters (Listing Attributes)
+Disallow: /*multiMedia=*
+Disallow: /*bathroomStatuses=*
+Disallow: /*buildingAges=*
+Disallow: /*availableForLoanStatus=*
+Disallow: /*availableForFinanceStatus=*
+Disallow: /*usageStatuses=*
+Disallow: /*withinHousingEstateStatus=*
+Disallow: /*housingComplexIds=*
+Disallow: /*face=*
+Disallow: /*barterStatus=*
+Disallow: /*elevator=*
+Disallow: /*garden=*
+Disallow: /*hasCampaign=*
+Disallow: /*campaignid=*
+Disallow: /*minSqmPrice=*
+Disallow: /*minSqm=*
+Disallow: /*maxSqm=*
+Disallow: /*netMinSqm=*
+Disallow: /*netMaxSqm=*
+Disallow: /*projectFeatures=*
+Disallow: /*floorAreaRatios=*
+Disallow: /*floorCounts=*
+Disallow: /*gabarites=*
+Disallow: /*sectionNumbers=*
+Disallow: /*counties=*
+Disallow: /*districts=*
+Disallow: /*subCategories=*
+Disallow: /*roomTypes=*
+Disallow: /*owners=*
+Disallow: /*realtyAttributes=*
+Disallow: /*parking=*
+Disallow: /*furnished=*
+Disallow: /*balcony=*
+Disallow: /*wifi=*
+Disallow: /*areas=*
+Disallow: /*consultant=*
+Disallow: /*sortDirection=*
+Disallow: /*sortField=*
+Disallow: /*sorting=*
+Disallow: /*listingnumber=*
+Disallow: /*listingNumber=*
+Disallow: /*size=*
+Disallow: /*pageSize=*
+Disallow: /*flexibleListing=*
+Disallow: /*withinHousingEstate=*
+Disallow: /*ListIsBig=*
+Disallow: /*referrer=*
+
+# Numbered Filter Codes (pN)
+Disallow: /*?p6=*
+Disallow: /*&p6=*
+Disallow: /*?p7=*
+Disallow: /*&p7=*
+Disallow: /*?p9=*
+Disallow: /*&p9=*
+Disallow: /*?p10=*
+Disallow: /*&p10=*
+Disallow: /*?p15=*
+Disallow: /*&p15=*
+Disallow: /*?p25=*
+Disallow: /*&p25=*
+Disallow: /*?p26=*
+Disallow: /*&p26=*
+Disallow: /*?p31=*
+Disallow: /*&p31=*
+Disallow: /*?p32=*
+Disallow: /*&p32=*
+Disallow: /*?p33=*
+Disallow: /*&p33=*
+Disallow: /*?p37=*
+Disallow: /*&p37=*
+Disallow: /*?p63=*
+Disallow: /*&p63=*
+Disallow: /*?p69=*
+Disallow: /*&p69=*
+Disallow: /*?p75=*
+Disallow: /*&p75=*
+Disallow: /*?p79=*
+Disallow: /*&p79=*
+Disallow: /*?p80=*
+Disallow: /*&p80=*
+Disallow: /*?p81=*
+Disallow: /*&p81=*
+
+# Geographic / Map Parameters
+Disallow: /*?lon=*
+Disallow: /*&lon=*
+Disallow: /*?lat=*
+Disallow: /*&lat=*
+Disallow: /*locationSearchDistanceByMeter=*
+
+# RewriteRules
+Disallow: /*RewriteRules-NewFormat=*
+Disallow: /*RewriteRules-UrlText=*
+Disallow: /*RewriteRules-CategoryIDs=*
+
+# Tracking
+Disallow: /*footer=*
+
+# WordPress
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+
+# Blog Search Parameter
+Disallow: /emlak-yasam/*?s=*
+Disallow: /emlak-yasam/*&s=*
+
+# WordPress Optimize
+Disallow: /emlak-yasam/*preview=*
+Disallow: /emlak-yasam/*search=*
+Disallow: /emlak-yasam/*sort=*
+Disallow: /emlak-yasam/*order=*
+Disallow: /emlak-yasam/*orderby=*
+Disallow: /emlak-yasam/*author=*
+Disallow: /emlak-yasam/*?y=*
+Disallow: /emlak-yasam/*&y=*
+Disallow: /emlak-yasam/*year=*
+Disallow: /emlak-yasam/*month=*
+Disallow: /emlak-yasam/*?cat=*
+Disallow: /emlak-yasam/*&cat=*
+Disallow: /emlak-yasam/*?tag=*
+Disallow: /emlak-yasam/*&tag=*
+Disallow: /emlak-yasam/*tag_id=*
+Disallow: /emlak-yasam/*post_type=*
+Disallow: /emlak-yasam/*page_id=*
+Disallow: /emlak-yasam/*attachment_id=*
+Disallow: /emlak-yasam/*?id=*
+Disallow: /emlak-yasam/*&id=*
+Disallow: /emlak-yasam/*?u=*
+Disallow: /emlak-yasam/*&u=*
+Disallow: /emlak-yasam/*upage=*
+Disallow: /emlak-yasam/*ucat=*
+Disallow: /emlak-yasam/*curpage*
+Disallow: /emlak-yasam/*parent=*
+Disallow: /emlak-yasam/*post=*
+
+# New Additions
+Disallow: /*intent=*
+Disallow: /*cityId=*
+Disallow: /*countyIds=*
+Disallow: /*firmIds=*
+Disallow: /*listing_view=detail_card*
+Disallow: /*organizationId=*
+Disallow: /*countyNames=*
+Disallow: /*districtIds=*
+Disallow: /*districtNames=*
+Disallow: /*mapTopLeft=*
+Disallow: /*mapBottomRight=*
+Disallow: /*viewtype=*
+Disallow: /*viewType=*
+Disallow: /*isochronePoiId=*
+Disallow: /*travelMode=*
+Disallow: /*travelTime=*
+Disallow: /*travelOrigin.*
+Disallow: /*trafficAware=*
+Disallow: /*targetLocation=*
+
+# Agent Profile Pagination
+Disallow: /emlak-ofisi/*page=*
+
+# Sitemaps
+Sitemap: https://www.hepsiemlak.com/sitemap/index.xml
+Sitemap: https://www.hepsiemlak.com/emlak-yasam/sitemap_index.xml
+
+# Tool Bot Management
+User-agent: SemrushBot
+User-agent: SemrushBot-BA
+User-agent: SemrushBot-SA
+User-agent: SemrushBot-SW
+User-agent: SemrushBot-CT
+User-agent: SiteAuditBot
+User-agent: SplitSignalBot
+User-agent: DotBot
+User-agent: rogerbot
+User-agent: BLEXBot
+User-agent: DataForSeoBot
+User-agent: Barkrowler
+User-agent: SerpstatBot
+User-agent: SERankingBot
+User-agent: SERankingBacklinksBot
+User-agent: LinkpadBot
+User-agent: SiteAnalyzerBot
+User-agent: proximic
+User-agent: vuhuvBot
+User-agent: MauiBot
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: PetalBot
+User-agent: AspiegelBot
+User-agent: Diffbot
+User-agent: cohere-ai
+User-agent: ImagesiftBot
+User-agent: omgili
+User-agent: omgilibot
+User-agent: Webzio-Extended
+User-agent: Shodan
+User-agent: censys
+User-agent: AhrefsBot
+User-agent: MJ12bot
+Disallow: /
+
+# AI Bot Management (LLM Training Disabled)
+User-agent: Meta-ExternalAgent
+User-agent: Amazonbot
+User-agent: Applebot-Extended
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: Claude-Web
+User-agent: DeepSeekBot
+Disallow: /
+
+# Ahrefs Site Audit (Allowed + Crawl-delay)
+User-agent: AhrefsSiteAudit
+Allow: /
+Crawl-delay: 2
+
+# ChatGPT User and Search (Allowed + Crawl-delay)
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: OAI-AdsBot
+Allow: /
+Crawl-delay: 3
+
+# Claude User and Search (Allowed + Crawl-delay)
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+Allow: /
+Crawl-delay: 4
+
+# Perplexity User and Search (Allowed + Crawl-delay)
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+Crawl-delay: 5
+
+# ChatGPT LLM Training (Allowed + Crawl-delay)
+User-agent: GPTBot
+Allow: /
+Crawl-delay: 10
+
+# Applebot Normal Crawler (Allowed + Crawl-delay)
+User-agent: Applebot
+Allow: /
+Crawl-delay: 3
+
+# Amazon Normal Crawler (Allowed + Crawl-delay)
+User-agent: Amzn-SearchBot
+User-agent: Amzn-User
+Allow: /
+Crawl-delay: 3
+
+# Bing and Yandex Crawler (Allowed + Crawl-delay) - Special Rules
+User-agent: Bingbot
+User-agent: AdIdxBot
+User-agent: BingPreview
+User-agent: MicrosoftPreview
+User-agent: BingVideoPreview
+User-agent: MSNBot
+User-agent: MSNBot-Media
+User-agent: YandexBot
+User-agent: YandexMobileBot
+User-agent: YandexImages
+User-agent: YandexRenderResourcesBot
+User-agent: YaDirectFetcher
+User-agent: YandexUserproxy
+Crawl-delay: 5
+Allow: /
+
+# Projects Section - Bing & Yandex
+Disallow: /projeler/account*
+Disallow: /projeler/*?*
+Disallow: /projeler/*&*
+Disallow: /projeler/*login
+Disallow: /projeler/*/category/
+Disallow: /projeler/*/chat
+
+# General Query & Technical Parameters - Bing & Yandex
+Disallow: /*mainCategory=*
+Disallow: /*?rsc=*
+Disallow: /*&rsc=*
+Disallow: /*rscid=*
+Disallow: /*?p=*
+Disallow: /*&p=*
+Disallow: /*emlak?q=*
+Disallow: /*?q=*
+Disallow: /*&q=*
+Disallow: /*?seo=*
+Disallow: /*&seo=*
+Disallow: /*?new=*
+Disallow: /*&new=*
+Disallow: /*?amp=*
+Disallow: /*&amp=*
+Disallow: /*psafe_param*
+Disallow: /*fillIntentUrls=*
+Disallow: /*view=catalog*
+Disallow: /*view=list*
+Disallow: /*redirect=list*
+Disallow: /*/feed*
+Disallow: /*ilandurumu=*
+
+# Faceted Filter Parameters (Listing Attributes) - Bing & Yandex
+Disallow: /*multiMedia=*
+Disallow: /*bathroomStatuses=*
+Disallow: /*buildingAges=*
+Disallow: /*availableForLoanStatus=*
+Disallow: /*availableForFinanceStatus=*
+Disallow: /*usageStatuses=*
+Disallow: /*withinHousingEstateStatus=*
+Disallow: /*housingComplexIds=*
+Disallow: /*face=*
+Disallow: /*barterStatus=*
+Disallow: /*elevator=*
+Disallow: /*garden=*
+Disallow: /*hasCampaign=*
+Disallow: /*campaignid=*
+Disallow: /*minSqmPrice=*
+Disallow: /*minSqm=*
+Disallow: /*maxSqm=*
+Disallow: /*netMinSqm=*
+Disallow: /*netMaxSqm=*
+Disallow: /*projectFeatures=*
+Disallow: /*floorAreaRatios=*
+Disallow: /*floorCounts=*
+Disallow: /*gabarites=*
+Disallow: /*sectionNumbers=*
+Disallow: /*counties=*
+Disallow: /*districts=*
+Disallow: /*subCategories=*
+Disallow: /*roomTypes=*
+Disallow: /*owners=*
+Disallow: /*realtyAttributes=*
+Disallow: /*parking=*
+Disallow: /*furnished=*
+Disallow: /*balcony=*
+Disallow: /*wifi=*
+Disallow: /*areas=*
+Disallow: /*consultant=*
+Disallow: /*sortDirection=*
+Disallow: /*sortField=*
+Disallow: /*sorting=*
+Disallow: /*listingnumber=*
+Disallow: /*listingNumber=*
+Disallow: /*size=*
+Disallow: /*pageSize=*
+Disallow: /*flexibleListing=*
+Disallow: /*withinHousingEstate=*
+Disallow: /*ListIsBig=*
+Disallow: /*referrer=*
+
+# Numbered Filter Codes (pN) - Bing & Yandex
+Disallow: /*?p6=*
+Disallow: /*&p6=*
+Disallow: /*?p7=*
+Disallow: /*&p7=*
+Disallow: /*?p9=*
+Disallow: /*&p9=*
+Disallow: /*?p10=*
+Disallow: /*&p10=*
+Disallow: /*?p15=*
+Disallow: /*&p15=*
+Disallow: /*?p25=*
+Disallow: /*&p25=*
+Disallow: /*?p26=*
+Disallow: /*&p26=*
+Disallow: /*?p31=*
+Disallow: /*&p31=*
+Disallow: /*?p32=*
+Disallow: /*&p32=*
+Disallow: /*?p33=*
+Disallow: /*&p33=*
+Disallow: /*?p37=*
+Disallow: /*&p37=*
+Disallow: /*?p63=*
+Disallow: /*&p63=*
+Disallow: /*?p69=*
+Disallow: /*&p69=*
+Disallow: /*?p75=*
+Disallow: /*&p75=*
+Disallow: /*?p79=*
+Disallow: /*&p79=*
+Disallow: /*?p80=*
+Disallow: /*&p80=*
+Disallow: /*?p81=*
+Disallow: /*&p81=*
+
+# Geographic / Map Parameters - Bing & Yandex
+Disallow: /*?lon=*
+Disallow: /*&lon=*
+Disallow: /*?lat=*
+Disallow: /*&lat=*
+Disallow: /*locationSearchDistanceByMeter=*
+
+# RewriteRules - Bing & Yandex
+Disallow: /*RewriteRules-NewFormat=*
+Disallow: /*RewriteRules-UrlText=*
+Disallow: /*RewriteRules-CategoryIDs=*
+
+# Tracking - Bing & Yandex
+Disallow: /*footer=*
+
+# WordPress - Bing & Yandex
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+
+# Blog Search Parameter - Bing & Yandex
+Disallow: /emlak-yasam/*?s=*
+Disallow: /emlak-yasam/*&s=*
+
+# WordPress Optimize - Bing & Yandex
+Disallow: /emlak-yasam/*preview=*
+Disallow: /emlak-yasam/*search=*
+Disallow: /emlak-yasam/*sort=*
+Disallow: /emlak-yasam/*order=*
+Disallow: /emlak-yasam/*orderby=*
+Disallow: /emlak-yasam/*author=*
+Disallow: /emlak-yasam/*?y=*
+Disallow: /emlak-yasam/*&y=*
+Disallow: /emlak-yasam/*year=*
+Disallow: /emlak-yasam/*month=*
+Disallow: /emlak-yasam/*?cat=*
+Disallow: /emlak-yasam/*&cat=*
+Disallow: /emlak-yasam/*?tag=*
+Disallow: /emlak-yasam/*&tag=*
+Disallow: /emlak-yasam/*tag_id=*
+Disallow: /emlak-yasam/*post_type=*
+Disallow: /emlak-yasam/*page_id=*
+Disallow: /emlak-yasam/*attachment_id=*
+Disallow: /emlak-yasam/*?id=*
+Disallow: /emlak-yasam/*&id=*
+Disallow: /emlak-yasam/*?u=*
+Disallow: /emlak-yasam/*&u=*
+Disallow: /emlak-yasam/*upage=*
+Disallow: /emlak-yasam/*ucat=*
+Disallow: /emlak-yasam/*curpage*
+Disallow: /emlak-yasam/*parent=*
+Disallow: /emlak-yasam/*post=*
+
+# New Additions - Bing & Yandex
+Disallow: /*intent=*
+Disallow: /*cityId=*
+Disallow: /*countyIds=*
+Disallow: /*firmIds=*
+Disallow: /*listing_view=detail_card*
+Disallow: /*organizationId=*
+Disallow: /*countyNames=*
+Disallow: /*districtIds=*
+Disallow: /*districtNames=*
+Disallow: /*mapTopLeft=*
+Disallow: /*mapBottomRight=*
+Disallow: /*viewtype=*
+Disallow: /*viewType=*
+Disallow: /*isochronePoiId=*
+Disallow: /*travelMode=*
+Disallow: /*travelTime=*
+Disallow: /*travelOrigin.*
+Disallow: /*trafficAware=*
+Disallow: /*targetLocation=*
+
+# Agent Profile Pagination - Bing & Yandex
+Disallow: /emlak-ofisi/*page=*
+
+# Sitemaps - Bing & Yandex
+Sitemap: https://www.hepsiemlak.com/sitemap/index.xml
+Sitemap: https://www.hepsiemlak.com/emlak-yasam/sitemap_index.xml

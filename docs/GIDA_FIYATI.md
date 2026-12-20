@@ -17,7 +17,11 @@ Bu belge `gecim81/market.py` modülünün ne yaptığını, hangi kararların ve
 3. **Arama.** `config/sepet.yaml`'daki 30 gıda kalemi için `config/market_esleme.yaml`'daki arama kelimeleri, sayfalanarak.
    Toplam 2.005 ham yanıt `data/ham/market/2026-12-20/<plaka>/` altında saklıdır; aynı gün yeniden çalıştırma ağa gitmez.
    Nezaket: genel tarayıcı kimliği (kişisel bilgi ya da proje adı yok), ardışık ağ istekleri arası en az 1,2 sn, en çok 3 deneme
-   (yalnızca bağlantı hatası, 429 ve 5xx), art arda 6 başarısız istekte durur (engellenirsen aşmaya çalışmaz). Bu oturumda
+   (yalnızca bağlantı hatası ve 5xx), art arda 6 başarısız istekte durur (engellenirsen aşmaya çalışmaz).
+   Erişim denetimi (`gecim81/market.py`, `RobotsDenetcisi`): bir alan adına (API ana makinesi, Wikidata SPARQL ana makinesi) İLK
+   istekten önce robots.txt okunur; yasaklı yola istek atılmaz (`RobotsYasagiHatasi`). 429 yanıtı ya da HTML (captcha/engel sayfası)
+   yanıtı alınırsa yeniden denenmez ve aşılmaz: `EngellendiHatasi` ile durulur (robots.txt isteği 429 verirse de aynı). Testler:
+   `tests/test_market.py`. Bu oturumda
    önbellekte eksik yoktu; ağ isteği yapılmadı.
 4. **Süzme.** Her ürün satırı (ürün x şube) sırayla şu kapılardan geçer: ilgisiz (dahil/hariç desenleri ve kategori) → paket boyutu
    ayrıştırılamadı → birim uyuşmazlığı → gramaj çelişkisi (API alanı ile başlık %2'den fazla ayrışırsa) → paket aralığı dışı →

@@ -797,3 +797,220 @@ def test_belge_duyarlilik_tablosu_olculen_sayilarla_tutarli(sepet_cfg):
     assert "16 ilde 4 gözlem" not in belge                                              # yanlış il sayısı geri gelmesin
     duz = " ".join(bolum.split())                                                       # satır sonlarını yok say
     assert "ıspanak" in duz and "ekmek" in duz and "kapsam kapısından" in duz and "halk ekmeğinin fiyatı değildir" in duz
+
+
+# ------------------------------------------------------------------------------------------------
+# robots.txt denetimi: AĞSIZ (urllib.request.urlopen sahte yanıtlarla değiştirilir)
+# ------------------------------------------------------------------------------------------------
+import io  # noqa: E402
+import urllib.error  # noqa: E402
+
+from gecim81 import indir  # noqa: E402
+
+API_URL = "https://api.example.test/api/v2"
+
+
+class _SahteYanit:
+    def __init__(self, govde, durum=200, tip="text/plain"):
+        self._b = govde if isinstance(govde, bytes) else govde.encode("utf-8")
+        self.status = durum
+        self.headers = {"Content-Type": tip}
+
+    def read(self):
+        return self._b
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+class _Ag:
+    """urlopen yerine geçer; her isteği kaydeder. yanitlar: url -> _SahteYanit | int (HTTP hata kodu) | Exception."""
+
+    def __init__(self, yanitlar):
+        self.yanitlar = yanitlar
+        self.istekler = []          # (yöntem, url)
+
+    def __call__(self, req, timeout=None):
+        url = req.full_url
+        self.istekler.append((req.get_method(), url))
+        y = self.yanitlar.get(url)
+        if y is None:
+            raise AssertionError(f"beklenmeyen ağ isteği: {url}")
+        if isinstance(y, Exception):
+            raise y
+        if isinstance(y, int):
+            raise urllib.error.HTTPError(url, y, "hata", {"Content-Type": "text/html"}, io.BytesIO(b""))
+        return y
+
+
+@pytest.fixture
+def ag(monkeypatch):
+    def kur(yanitlar):
+        a = _Ag(yanitlar)
+        monkeypatch.setattr(market.urllib.request, "urlopen", a)
+        monkeypatch.setattr(market.time, "sleep", lambda s: None)
+        return a
+    return kur
+
+
+def _api(esleme):
+    api = copy.deepcopy(esleme["api"])
+    api["taban_url"] = API_URL
+    api["deneme_sayisi"] = 2
+    return api
+
+
+def _ist(esleme, tmp_path):
+    return market.Istemci(_api(esleme), tmp_path)
+
+
+ROBOTS_URL = "https://api.example.test/robots.txt"
+SEARCH_URL = API_URL + "/search"
+
+
+def test_robots_izinli_yol_istek_gider(esleme, tmp_path, ag):
+    a = ag({ROBOTS_URL: _SahteYanit("User-agent: *\nDisallow: /gizli\n"), SEARCH_URL: _SahteYanit('{"content": []}')})
+    assert _ist(esleme, tmp_path).post("search", {}, "06/a.json") == {"content": []}
+    assert a.istekler == [("GET", ROBOTS_URL), ("POST", SEARCH_URL)]      # robots ÖNCE, sonra API
+
+
+def test_robots_bir_alan_adi_icin_bir_kez_okunur(esleme, tmp_path, ag):
+    a = ag({ROBOTS_URL: _SahteYanit("User-agent: *\nDisallow: /gizli\n"), SEARCH_URL: _SahteYanit("{}")})
+    ist = _ist(esleme, tmp_path)
+    ist.post("search", {}, "a.json")
+    ist.post("search", {}, "b.json")
+    assert [u for _, u in a.istekler].count(ROBOTS_URL) == 1 and ist.robots.sayac["robots_istegi"] == 1
+
+
+def test_robots_yasakli_yola_istek_gitmez(esleme, tmp_path, ag):
+    a = ag({ROBOTS_URL: _SahteYanit("User-agent: *\nDisallow: /api/\n")})
+    ist = _ist(esleme, tmp_path)
+    with pytest.raises(market.RobotsYasagiHatasi, match="robots"):
+        ist.post("search", {}, "06/a.json")
+    assert a.istekler == [("GET", ROBOTS_URL)]                            # yalnızca robots; POST yok
+    assert not (tmp_path / "06" / "a.json").exists()
+
+
+def test_robots_ua_ozel_yasagi_uygulanir(esleme, tmp_path, ag):
+    """Genel '*' kuralı kapsamasa bile kendi UA'mıza özel yasak uygulanır."""
+    ua = esleme["api"]["kullanici_araci"].split("/")[0]                   # 'Mozilla'
+    a = ag({ROBOTS_URL: _SahteYanit(f"User-agent: {ua}\nDisallow: /\n")})
+    with pytest.raises(market.RobotsYasagiHatasi):
+        _ist(esleme, tmp_path).post("search", {}, "x.json")
+    assert len(a.istekler) == 1
+
+
+@pytest.mark.parametrize("yanit", [404, 410, 403, 500, 503,
+                                   _SahteYanit("<html>spa</html>", tip="text/html"),
+                                   _SahteYanit(""), urllib.error.URLError("baglanti yok")])
+def test_robots_hatasi_indir_politikasi_ile_ayni_kisit_yok(esleme, tmp_path, ag, yanit):
+    """indir.Istemci: 200 dışı durum, HTML/boş gövde ve bağlantı hatasında 'kural yok' -> istek gider."""
+    a = ag({ROBOTS_URL: yanit, SEARCH_URL: _SahteYanit('{"content": [1]}')})
+    assert _ist(esleme, tmp_path).post("search", {}, "a.json") == {"content": [1]}
+    assert a.istekler[-1] == ("POST", SEARCH_URL)
+
+
+def test_politika_indir_ile_ortak_islevden_gelir():
+    """Ortak işlev: indir.robots_ayristir. Durum/gövde eşlemesi indir.Istemci ile birebir."""
+    assert market.robots_ayristir is indir.robots_ayristir
+    assert indir.robots_ayristir(404, None, "") is None
+    assert indir.robots_ayristir(500, "text/plain", "") is None
+    assert indir.robots_ayristir(200, "text/html", "User-agent: *\nDisallow: /") is None
+    assert indir.robots_ayristir(200, "text/plain", "<html>") is None
+    rp = indir.robots_ayristir(200, "text/plain", "User-agent: *\nDisallow: /x")
+    assert rp is not None and not rp.can_fetch("*", "https://a.test/x") and rp.can_fetch("*", "https://a.test/y")
+
+
+def test_robots_429_durur(esleme, tmp_path, ag):
+    a = ag({ROBOTS_URL: 429})
+    with pytest.raises(market.EngellendiHatasi, match="429"):
+        _ist(esleme, tmp_path).post("search", {}, "a.json")
+    assert a.istekler == [("GET", ROBOTS_URL)]
+
+
+def test_api_429_yeniden_denenmez_durur(esleme, tmp_path, ag):
+    a = ag({ROBOTS_URL: 404, SEARCH_URL: 429})
+    with pytest.raises(market.EngellendiHatasi, match="429"):
+        _ist(esleme, tmp_path).post("search", {}, "a.json")
+    assert [m for m, _ in a.istekler] == ["GET", "POST"]                  # tek POST: yeniden deneme yok
+
+
+def test_api_html_captcha_durur(esleme, tmp_path, ag):
+    a = ag({ROBOTS_URL: 404, SEARCH_URL: _SahteYanit("<html>captcha</html>", tip="text/html")})
+    with pytest.raises(market.EngellendiHatasi, match="HTML"):
+        _ist(esleme, tmp_path).post("search", {}, "a.json")
+    assert [m for m, _ in a.istekler] == ["GET", "POST"]
+
+
+def test_api_5xx_sinirli_yeniden_denenir(esleme, tmp_path, ag):
+    a = ag({ROBOTS_URL: 404, SEARCH_URL: 503})
+    with pytest.raises(market.ApiHatasi):
+        _ist(esleme, tmp_path).post("search", {}, "a.json")
+    assert [m for m, _ in a.istekler] == ["GET", "POST", "POST"]          # deneme_sayisi=2
+
+
+def test_robots_istegi_de_bekleme_kuralina_uyar(esleme, tmp_path, monkeypatch):
+    """robots.txt ile ilk API isteği arasında >= bekleme_sn: sahte saat ve uykuyla ölçülür."""
+    saat = [1000.0]
+    uykular = []
+    monkeypatch.setattr(market.time, "monotonic", lambda: saat[0])
+
+    def uyku(s):
+        uykular.append(s)
+        saat[0] += s
+    monkeypatch.setattr(market.time, "sleep", uyku)
+    zamanlar = []
+
+    def urlopen(req, timeout=None):
+        zamanlar.append(saat[0])
+        return _SahteYanit("" if req.full_url.endswith("robots.txt") else "{}")
+    monkeypatch.setattr(market.urllib.request, "urlopen", urlopen)
+    api = _api(esleme)
+    ist = market.Istemci(api, tmp_path)
+    ist._son = saat[0] - 100                                              # önceki istek çok eskide
+    ist.post("search", {}, "a.json")
+    assert len(zamanlar) == 2 and zamanlar[1] - zamanlar[0] >= float(api["bekleme_sn"]) - 1e-9
+    assert float(api["bekleme_sn"]) >= 1.0
+
+
+def test_wikidata_yasakli_ise_istek_gitmez(esleme, tmp_path, ag, monkeypatch):
+    monkeypatch.setattr(market, "WIKIDATA_HAM_YOLU", tmp_path / "ham.json")
+    monkeypatch.setattr(market, "IL_MERKEZ_YOLU", tmp_path / "il.csv")
+    a = ag({"https://query.wikidata.org/robots.txt": _SahteYanit("User-agent: *\nDisallow: /sparql\n")})
+    with pytest.raises(market.RobotsYasagiHatasi):
+        market.il_merkez_olustur(yenile=True)
+    assert a.istekler == [("GET", "https://query.wikidata.org/robots.txt")]
+    assert not (tmp_path / "ham.json").exists() and not (tmp_path / "il.csv").exists()
+
+
+def test_wikidata_izinli_ise_genel_ua_ile_istek_gider(esleme, tmp_path, monkeypatch):
+    monkeypatch.setattr(market, "WIKIDATA_HAM_YOLU", tmp_path / "ham.json")
+    monkeypatch.setattr(market, "IL_MERKEZ_YOLU", tmp_path / "il.csv")
+    monkeypatch.setattr(market.time, "sleep", lambda s: None)
+    gorulen = []
+
+    def urlopen(req, timeout=None):
+        gorulen.append((req.full_url, req.get_header("User-agent")))
+        if req.full_url.endswith("robots.txt"):
+            return _SahteYanit("User-agent: *\nDisallow: /bigdata/ldf\n")
+        return _SahteYanit('{"results": {"bindings": []}}')
+    monkeypatch.setattr(market.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(market, "il_merkez_tablosu", lambda b: pd.DataFrame(columns=market.IL_MERKEZ_SUTUNLARI))
+    market.il_merkez_olustur(yenile=True)
+    assert [u for u, _ in gorulen][0].endswith("/robots.txt") and "/sparql?" in gorulen[1][0]
+    assert all(ua == esleme["api"]["kullanici_araci"] for _, ua in gorulen)   # genel UA, proje adı yok
+
+
+def test_wikidata_429_durur(tmp_path, ag, monkeypatch):
+    monkeypatch.setattr(market, "WIKIDATA_HAM_YOLU", tmp_path / "ham.json")
+    monkeypatch.setattr(market, "IL_MERKEZ_YOLU", tmp_path / "il.csv")
+    ag({"https://query.wikidata.org/robots.txt": 404})
+    # sparql adresi sahte ağda tanımsız -> AssertionError yerine 429 için ayrı yanıt:
+    url = market.WIKIDATA_URL + "?" + market.urllib.parse.urlencode({"query": market.WIKIDATA_SORGU})
+    a = ag({"https://query.wikidata.org/robots.txt": 404, url: 429})
+    with pytest.raises(market.EngellendiHatasi, match="429"):
+        market.il_merkez_olustur(yenile=True)
+    assert [m for m, _ in a.istekler] == ["GET", "GET"]

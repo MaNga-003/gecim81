@@ -1,7 +1,7 @@
 {
   "last_session": {
     "tarih": "2026-12-20",
-    "durum": "İl bazında ısınma tamam (us_hdd, b=0,35; Muğla istisnası sınamayı geçmedi). Ortanca net 28.722, asgari ücret üstü 50/81, Türk-İş oranı 0,647 (xfail). Çalışan iş yok.",
+    "durum": "Çalışıyor: wf_9094bf62-93a devam ettirildi (görev wd0frkejv). Yöntem ve kırpma önbellekten; kod:hane yarım işi tamamlıyor; tasarim:bagla artık animasyonu da yapıyor; sonra denetim.",
     "bitenler": [
       "docs/ARASTIRMA.md",
       "veri, indirici, vergi, sepet, kira, market, hesapla, karsilastir, duyarlilik modülleri",
@@ -19,12 +19,21 @@
       "alt_ajan_modeli": "tüm alt ajanlar sonnet (model: sonnet açıkça verilir)",
       "gida_fiyati": "marketfiyati.org.tr API (kullanıcı onayı 2026-12-20); TÜİK ortalama fiyat tablosunda yalnız 6 enerji/yakıt maddesi var",
       "sepet_kapsami": "lokanta, aidat, eğitim sepete eklenmez (kullanıcı, 2026-12-20)",
-      "ulasim": "toplu taşıma yöntemine geçilmez, HBS payı kalır (kullanıcı, 2026-12-20)"
+      "ulasim": "toplu taşıma yöntemine geçilmez, HBS payı kalır (kullanıcı, 2026-12-20)",
+      "site_animasyon": "Tasarım modele uyduktan sonra bol animasyonlu ve interaktif yapılacak; anime.js 5.1.0 yerel kopya tasarim/vendor/animejs/ (henüz sayfaya bağlı değil)",
+      "kucuk_daire_primi": "Kullanıcı B seçti (2026-12-20): ulusal 1,10, aralık 1,0-1,456; kanıt kuralı uygulanmaz demişti. Ankara net 34.323, ortanca 29.599, asgari üstü 59/81"
     },
     "siradaki_adimlar": [
-      "onay bekliyor: küçük daire m² kira düzeltmesi (önce kaynak araması)",
-      "alt ajanlara: istekten ÖNCE robots.txt kontrolü, deneme istekleri dahil"
+      "wf_9094bf62-93a ve wf_a58382f3-d13 sonuçlarını oku, özetle",
+      "ardından anime.js ile animasyon aşaması",
+      "push yalnızca kullanıcı isterse (ortak yazar kuralı memory'de)"
     ],
-    "workflow_script": "C:/Users/burak/.claude/projects/C--Users-burak-Desktop-gecim81/257521b0-c2db-4730-be75-34a6774afb2a/workflows/scripts/gecim81-isinma-wf_97137f9e-e99.js"
+    "workflow_script": "C:/Users/burak/.claude/projects/C--Users-burak-Desktop-gecim81/257521b0-c2db-4730-be75-34a6774afb2a/workflows/scripts/gecim81-kucuk-daire-kira-wf_a58382f3-d13.js",
+    "kaldigin_yer": {
+      "hane_site_wf": "wf_9094bf62-93a: arastir:hane-yontemi ve tasarim:kirp BİTTİ (journal'da sonuçlar; docs/HANE_YONTEMI.md, config/hane.yaml, tasarim/ kırpıldı). kod:hane YARIDA kesildi: gecim81/hane.py, web_veri.py, sepet.py/hesapla.py değişiklikleri kısmi olabilir; devam etmeden git diff ile bak, testleri çalıştır. Devam: Workflow({scriptPath: workflows/scripts/gecim81-hane-ve-site-wf_9094bf62-93a.js, resumeFromRunId: wf_9094bf62-93a}) ilk iki ajanı önbellekten alır, kod:hane yeniden çalışır (kısmi dosyaları görmesini söyle). NOT: script KIRA_BEKLE koşulu kira journal'ı ile sağlanıyor.",
+      "animasyon_wf": "wf_14a9f173-476 bitti. market.py robots kontrolü TAMAM (601 test geçti). Animasyon modülü KISMİ: tasarim/assets/animasyon.js ve animasyon.css yazıldı (node --check geçti); deneme sayfası tasarim/_animasyon_deneme/ ve olcum.py YAZILMADI, tarayıcı ölçümü yok. Uyarılar: ekran görüntüsü kontrolleri hareket(false)/reduced-motion ile çalışmalı; data-cubuk scaleX bekler.",
+      "kucuk_ayrintilar": "config/market_esleme.yaml deneme_sayisi yorumu (429 artık durur) ve docs/GIDA_FIYATI.md robots notu güncellenecek.",
+      "sonra": "hane bitince: tasarim:bagla → denetim → animasyonu sayfalara bağla ve ölç; tüm testler, rapor, commit (yalnız iki ortak yazar). Push yalnız kullanıcı isterse. Kullanıcı: hızlanmalıyız, iş bitince doğrudan animasyona geç."
+    }
   }
 }

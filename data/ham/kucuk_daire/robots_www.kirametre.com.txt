@@ -1,0 +1,145 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: GPTBot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: OAI-SearchBot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: ChatGPT-User
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: ClaudeBot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: Claude-Web
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: anthropic-ai
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: PerplexityBot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: Perplexity-User
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: Google-Extended
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: Applebot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: Applebot-Extended
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: Bingbot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: CCBot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: DuckAssistBot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: YouBot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: Amazonbot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+User-Agent: meta-externalagent
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /promo/
+Disallow: /dev/
+Disallow: /rapor
+
+Host: https://www.kirametre.com
+Sitemap: https://www.kirametre.com/sitemap.xml

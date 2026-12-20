@@ -113,7 +113,8 @@ def test_kira_alan_carpi_birim_kira_ve_bsgp_olceklenmez(sahte_kira, sahte_fiyat,
     """Gerçek BSGP'de bile (Konut endeksi İstanbul'da 147) kira = m2 x kira_m2: çifte sayım yok."""
     _, g = sepet.il_sepeti(sahte_kira, fiyatlar=sahte_fiyat, tufe=tufe)   # gerçek BSGP
     alan = cfg["konut"]["alan_m2"]
-    beklenen = alan * sahte_kira.set_index("plaka")["kira_m2"].reindex(PLAKALAR).to_numpy()
+    prim = sepet.kucuk_daire_primi_il(sepet.yukle_config(), g["ibbs2"] if "ibbs2" in g else ["TR10"] * len(g))
+    beklenen = alan * sahte_kira.set_index("plaka")["kira_m2"].reindex(PLAKALAR).to_numpy() * prim
     assert np.allclose(g["kira"], beklenen, rtol=1e-12)
     assert alan == 50 and cfg["konut"]["kira"]["bsgp_olcekleme"] is False
 
@@ -124,9 +125,10 @@ def test_kira_arttikca_toplam_artar(sahte_kira, sahte_fiyat, tufe, sonuc):
     k.loc[k["plaka"] == 34, "kira_m2"] += 100.0
     _, g1 = sepet.il_sepeti(k, fiyatlar=sahte_fiyat, tufe=tufe)
     fark = (g1["ara_toplam_tl"] - g0["ara_toplam_tl"]).to_numpy()
-    assert fark[33] == pytest.approx(100.0 * 50)                      # yalnızca kira kadar artar
+    prim = float(sepet.kucuk_daire_primi_il(sepet.yukle_config(), ["TR10"])[0])
+    assert fark[33] == pytest.approx(100.0 * 50 * prim)               # yalnızca kira kadar artar
     assert np.allclose(np.delete(fark, 33), 0.0)                      # diğer iller değişmez
-    assert (g1["net_ihtiyac_tl"] - g0["net_ihtiyac_tl"]).iloc[33] == pytest.approx(100.0 * 50 * 1.05)
+    assert (g1["net_ihtiyac_tl"] - g0["net_ihtiyac_tl"]).iloc[33] == pytest.approx(100.0 * 50 * prim * 1.05)
     # Kira dışı kalemler kiradan bağımsız
     diger = [c for c in g0.columns if c not in ("kira", "ara_toplam_tl", "net_ihtiyac_tl")]
     pd.testing.assert_frame_equal(g0[diger], g1[diger])

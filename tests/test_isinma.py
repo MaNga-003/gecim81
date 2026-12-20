@@ -180,7 +180,9 @@ def test_sabit_ulusal_eski_ciktiyi_birebir_verir():
     Girdi verileri (fiyat, kira, TÜFE) güncellenirse bu anlık görüntü de bilinçli olarak yenilenmelidir.
     """
     kira, _ = hesapla.kira_oku()
-    sonuc, dokum = hesapla.hesapla(kira, cfg=_cfg_yontem("sabit_ulusal"))
+    c = _cfg_yontem("sabit_ulusal")
+    c["konut"]["kucuk_daire_primi"]["yontem"] = "yok"      # anlık görüntü küçük daire priminden de önce
+    sonuc, dokum = hesapla.hesapla(kira, cfg=c)
     yeni = hesapla.csv_tablosu(sonuc).to_csv(index=False, encoding="utf-8", lineterminator="\n")
     eski = ONCEKI.read_bytes().decode("utf-8").replace("\r\n", "\n")
     assert yeni == eski
@@ -321,8 +323,9 @@ def test_etki_tablosu_tutarli():
     # sıra değişimleri toplamı sıfır (bağ yoksa); eski ve yeni sıra 1..81 permütasyonu
     assert e["sira_degisimi"].sum() == 0
     assert sorted(e["sira_yeni"]) == PLAKALAR and sorted(e["sira_eski"]) == PLAKALAR
-    # yeni değerler güncel çıktıyla aynı
-    yeni = pd.read_csv(KOK / "cikti" / "maas_81_il.csv").set_index("plaka")
+    # yeni değerler ısınma adımının çıktısıyla aynı: küçük daire priminden önceki anlık görüntü
+    # (cikti/kucuk_daire_oncesi_maas.csv); bu tablo yalnızca ısınma adımının etkisidir
+    yeni = pd.read_csv(KOK / "cikti" / "kucuk_daire_oncesi_maas.csv").set_index("plaka")
     np.testing.assert_allclose(e.set_index("plaka")["net_yeni"], yeni["net_aylik"], rtol=1e-12)
     np.testing.assert_allclose(e.set_index("plaka")["brut_yeni"], yeni["brut_aylik"], rtol=1e-12)
     # eski gaz her ilde 48,1 m3

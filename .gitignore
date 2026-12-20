@@ -6,3 +6,6 @@ __pycache__/
 .env.*
 # İndiricinin geçici kopyaları (data/ham ile birebir aynı)
 data/ham/_yeni/
+
+# Yerel araç ayarları (makineye özgü)
+.claude/settings.local.json

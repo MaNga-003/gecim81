@@ -12,6 +12,9 @@ sayısal metrik verir; metrikler `karsilastir()` sözlüğünde de döner (testl
     5. TÜİK GYKA bölgesel yoksulluk sınırı                       : ham dosya varsa yalnızca bağlam
     6. Duyarlılık (gecim81/duyarlilik.py)                        : kira, gıda, ulaşım oranı, gıda P25/P75 senaryoları;
                                                                    6.1 kira modeli seçiminin etkisi (AG2 / B3)
+    7. Hane (cikti/hane_81_il.csv, docs/HANE_YONTEMI.md bölüm 8)   : C1 hane/tek oranı ve OECD-değiştirilmiş (TÜİK eşdeğer
+                                                                   fert) ölçek; C2 Ankara y2c2/y1c0 ve Türk-İş 4 kişi/bekâr
+                                                                   oranı; C3 seviye (xfail strict); C4 gıda (yalnızca rapor)
 
 Dış değerler (config/karsilastirma.yaml) yalnızca bu modülde okunur; hesapla, sepet, vergi, kira ve market modülleri bu
 dosyayı hiç okumaz (tests/test_hesapla.py::test_dis_deger_hesaba_girmiyor_* bunu ölçer).
@@ -208,11 +211,16 @@ def gyka_var(cfg: dict) -> bool:
 # ---------------------------------------------------------------------------------------------
 # Hepsi
 # ---------------------------------------------------------------------------------------------
-def karsilastir(maas: pd.DataFrame | None = None, cfg: dict | None = None) -> dict:
+def karsilastir(maas: pd.DataFrame | None = None, cfg: dict | None = None, hane: pd.DataFrame | None = None) -> dict:
     cfg = cfg or config_oku()
     maas = maas_oku() if maas is None else maas
-    return {"turkis": turkis(maas, cfg), "bsgp": bsgp_karsilastirma(maas), "asgari": asgari_karsilastirma(maas),
-            "sgk": sgk_karsilastirma(maas, cfg), "gyka_ham_dosya_var": gyka_var(cfg)}
+    s = {"turkis": turkis(maas, cfg), "bsgp": bsgp_karsilastirma(maas), "asgari": asgari_karsilastirma(maas),
+         "sgk": sgk_karsilastirma(maas, cfg), "gyka_ham_dosya_var": gyka_var(cfg)}
+    if hane is None and HANE_YOLU.exists():
+        hane = hane_oku()
+    if hane is not None and "hane" in cfg:
+        s["hane"] = hane_karsilastirma(hane, cfg)
+    return s
 
 
 def _f(x: float, n: int = 0) -> str:
@@ -301,6 +309,152 @@ def isinma_md() -> list[str]:
              f"(+{_f(e['net_fark'].max(), 0)} TL), en çok azalan {e.loc[e['net_fark'].idxmin(), 'il']} ({_f(e['net_fark'].min(), 0)} TL); "
              f"net sırası değişen il sayısı {int((e['sira_degisimi'] != 0).sum())}/81.")
     L.append("")
+    return L
+
+
+def kucuk_daire_md() -> list[str]:
+    """6.3 Küçük daire kira primi: karar ve duyarlılık (cikti/kucuk_daire_karar.csv, kucuk_daire_duyarlilik.csv)."""
+    kyol, dyol = CIKTI_DIZINI / "kucuk_daire_karar.csv", CIKTI_DIZINI / "kucuk_daire_duyarlilik.csv"
+    if not (kyol.exists() and dyol.exists()):
+        return []
+    k, d = pd.read_csv(kyol), pd.read_csv(dyol)
+    uygula = bool(k.loc[k["olcut"] == "prim_uygulanir", "deger"].iloc[0] in (True, "True"))
+    L = ["### 6.3 Küçük daire kira primi (karar: " + ("UYGULANDI" if uygula else "UYGULANMADI, yalnızca duyarlılık") + ")", ""]
+    L.append("Kira `50 m2 x TCMB birim kira` olarak hesaplanır; TCMB değeri tüm daire büyüklüklerinin ortancasıdır, küçük dairenin TL/m2 "
+             "kirası daha yüksek olabilir. Kanıt, sonuçtan önce yazılan bir kurala göre değerlendirildi (`docs/KUCUK_DAIRE_KIRA.md`; "
+             "karar tablosu `cikti/kucuk_daire_karar.csv`). Aşağıdaki senaryolar sepet hattını gerçekten yeniden çalıştırır; "
+             "prim uygulanmadığı sürece hesaba GİRMEZ.")
+    L.append("")
+    L.append("| Senaryo | Ankara kira | Ankara net | Ankara net farkı | Ortanca net (81 il) | Ortanca net farkı |")
+    L.append("|---|---:|---:|---:|---:|---:|")
+    for r in d.itertuples():
+        L.append(f"| {r.aciklama} | {_f(r.ankara_kira)} | {_f(r.ankara_net)} | {_f(r.ankara_net_fark_tl)} TL ({_yuzde(r.ankara_net_fark_pct)}) | "
+                 f"{_f(r.ulusal_ortanca_net)} | {_f(r.ortanca_net_fark_tl)} TL ({_yuzde(r.ortanca_net_fark_pct)}) |")
+    L.append("")
+    return L
+
+
+# ---------------------------------------------------------------------------------------------
+# 7) Hane (eşikler docs/HANE_YONTEMI.md bölüm 8'de ölçümden ÖNCE yazıldı; gevşetilmez)
+# ---------------------------------------------------------------------------------------------
+HANE_YOLU = CIKTI_DIZINI / "hane_81_il.csv"
+HANE_DUYARLILIK_YOLU = CIKTI_DIZINI / "hane_duyarlilik.csv"
+
+
+def esdeger_olcek(yetiskin: int, cocuk: int, cfg: dict) -> float:
+    """TÜİK eşdeğer fert ölçeği (OECD-değiştirilmiş): ilk yetişkin 1 + diğer yetişkin x 0,5 + çocuk x 0,3 (14 yaş altı)."""
+    o = cfg["hane"]["tuik_esdeger"]["olcek"]
+    return float(o["ilk_yetiskin"]) + float(o["diger_14_yas_ustu"]) * (yetiskin - 1) + float(o["cocuk_14_alti"]) * cocuk
+
+
+def hane_oku(yol: Path | str | None = None) -> pd.DataFrame:
+    yol = Path(yol or HANE_YOLU)
+    if not yol.exists():
+        raise FileNotFoundError(f"{yol} yok; önce python -m gecim81.hane çalıştırın")
+    return pd.read_csv(yol)
+
+
+def hane_karsilastirma(hane: pd.DataFrame, cfg: dict) -> dict:
+    """Hane çıktısının dış ölçülerle karşılaştırması (HESABA GİRMEZ).
+
+    C1: her hane tipi için net(hane)/net(y1c0) 81 il ortancasının eşdeğer ölçeğe oranı; band 1 +- esik_oran (9 tip).
+    C2: Ankara net(y2c2)/net(y1c0), Türk-İş 4 kişi yoksulluk sınırı / bekâr çalışan maliyetine bölünür; band 1 +- esik_oran.
+    C3: Ankara y2c2 neti / Türk-İş 4 kişi yoksulluk sınırı (seviye); band 1 +- esik_oran.
+    C4: Ankara y2c2 gıdası / Türk-İş 4 kişi mutfak tutarı (yalnızca rapor).
+    """
+    esik = float(cfg["esik_oran"])
+    t = cfg["turkis"]
+    hid = cfg["hane"]["turkis_hane"]
+    net = hane.pivot(index="plaka", columns="hane_tipi", values="net")
+    tek = net["y1c0"]
+    sat = hane.drop_duplicates("hane_tipi").set_index("hane_tipi")
+    c1 = []
+    for tip in [k for k in net.columns if k != "y1c0"]:
+        y, c = int(sat.loc[tip, "yetiskin"]), int(sat.loc[tip, "cocuk"])
+        olc = esdeger_olcek(y, c, cfg)
+        oran_il = net[tip] / tek / olc
+        ort = float((net[tip] / tek).median())
+        c1.append({"hane_tipi": tip, "yetiskin": y, "cocuk": c, "olcek": olc, "ortanca_oran": ort, "oran_olcek": ort / olc,
+                   "il_min": float(oran_il.min()), "il_max": float(oran_il.max()),
+                   "bant_disi_il": int(((oran_il < 1 - esik) | (oran_il > 1 + esik)).sum()),
+                   "esik_icinde": bool(abs(ort / olc - 1) <= esik)})
+    ank = int(t["il_plaka"])
+    dis_oran = float(t["dort_kisi_yoksulluk_siniri_tl"]) / float(t["bekar_calisan_yasama_maliyeti_tl"])
+    ank_oran = float(net.loc[ank, hid] / net.loc[ank, "y1c0"])
+    c2 = {"hane_tipi": hid, "bizim_oran": ank_oran, "dis_oran": dis_oran, "oran": ank_oran / dis_oran,
+          "ortanca_il_oran": float((net[hid] / tek).median()) / dis_oran,
+          "esik_icinde": bool(abs(ank_oran / dis_oran - 1) <= esik)}
+    dis_seviye = float(t["dort_kisi_yoksulluk_siniri_tl"])
+    c3 = {"hane_tipi": hid, "bizim_net": float(net.loc[ank, hid]), "dis": dis_seviye,
+          "oran": float(net.loc[ank, hid]) / dis_seviye, "tek_kisi_oran": float(tek.loc[ank]) / float(t["bekar_calisan_yasama_maliyeti_tl"])}
+    c3["esik_icinde"] = bool(abs(c3["oran"] - 1) <= esik)
+    g = hane[(hane["plaka"] == ank) & (hane["hane_tipi"] == hid)].iloc[0]
+    c4 = {"bizim_gida": float(g["gida"]), "dis": float(t["dort_kisi_gida_tl"]), "oran": float(g["gida"]) / float(t["dort_kisi_gida_tl"])}
+    c4["esik_icinde"] = bool(abs(c4["oran"] - 1) <= esik)
+    return {"esik": esik, "c1": c1, "c2": c2, "c3": c3, "c4": c4, "il": g["il"]}
+
+
+def hane_md(h: dict, duy: pd.DataFrame | None, hane: pd.DataFrame | None = None) -> list[str]:
+    """7. Hane bölümü: C1-C4 ve duyarlılık (cikti/hane_duyarlilik.csv varsa)."""
+    esik = h["esik"]
+    c2, c3, c4 = h["c2"], h["c3"], h["c4"]
+    L = ["## 7. Hane (yetişkin 1 ya da 2, çocuk 0-4)", ""]
+    L.append("Hane hesabı `docs/HANE_YONTEMI.md` yöntemidir; çıktı `cikti/hane_81_il.csv`. Aşağıdaki dış ölçüler HESABA GİRMEZ: "
+             "TÜİK eşdeğer fert (OECD-değiştirilmiş) ölçeği ve Türk-İş tutarları yalnızca burada okunur; onlara yaklaşmak için hiçbir "
+             f"ayar yapılmadı. Eşikler (±%{_f(esik * 100)}) ölçümden önce `docs/HANE_YONTEMI.md` bölüm 8'de yazıldı ve gevşetilmedi.")
+    L.append("")
+    L.append("### 7.1 C1: hane/tek oranı ve eşdeğer ölçek (81 il ortancası)")
+    L.append("")
+    L.append("Ölçek = 1 + 0,5 x (ikinci yetişkin) + 0,3 x çocuk. Oran = net(hane) / net(tek yetişkin), her il için, sonra 81 il ortancası. "
+             f"Ölçüt: ortanca oran / ölçek 1 ± {_f(esik, 2)} içinde. 'Bant dışı il', aynı oranın il düzeyinde bandın dışına çıktığı il sayısıdır (rapor).")
+    L.append("")
+    L.append("| Hane | Ölçek | Ortanca oran | Oran / ölçek | Aralık (il) | Bant dışı il | Ölçüt |")
+    L.append("|---|---:|---:|---:|---|---:|---|")
+    for r in h["c1"]:
+        L.append(f"| {r['hane_tipi']} | {_f(r['olcek'], 1)} | {_f(r['ortanca_oran'], 3)} | {_f(r['oran_olcek'], 3)} | "
+                 f"{_f(r['il_min'], 3)}-{_f(r['il_max'], 3)} | {r['bant_disi_il']} | {'geçti' if r['esik_icinde'] else 'GEÇMEDİ'} |")
+    L.append("")
+    gec = sum(r["esik_icinde"] for r in h["c1"])
+    o = {r["hane_tipi"]: r["ortanca_oran"] for r in h["c1"]}
+    L.append(f"C1: {gec}/{len(h['c1'])} hane tipinde ölçüt sağlandı. Oran / ölçek {_f(min(r['oran_olcek'] for r in h['c1']), 3)} ile "
+             f"{_f(max(r['oran_olcek'] for r in h['c1']), 3)} arasındadır; hepsi 1'in üstündedir, yani sepet eşdeğer ölçeğin varsaydığından biraz pahalı "
+             f"hane verir. Ortanca olarak ikinci yetişkin ekleyince net x{_f(o['y2c0'], 3)} (ölçek x1,5), ilk çocuk ekleyince x{_f(o['y1c1'], 3)} "
+             "(ölçek x1,3) olur. Bileşim (kira, gıda, enerji kalemleri) `cikti/hane_81_il.csv` içindedir; nedeni ayrıca ölçülmedi.")
+    L.append("")
+    L.append(f"### 7.2 C2-C4: Türk-İş (4 kişilik hane, {h['il']}; {c2['hane_tipi']})")
+    L.append("")
+    L.append("| Ölçü | Bizim | Dış | Oran | Ölçüt (±%" + _f(esik * 100) + ") |")
+    L.append("|---|---:|---:|---:|---|")
+    L.append(f"| C2: {c2['hane_tipi']} / y1c0 oranı, Türk-İş 4 kişi yoksulluk / bekâr çalışan maliyeti | {_f(c2['bizim_oran'], 3)} | "
+             f"{_f(c2['dis_oran'], 3)} | {_f(c2['oran'], 3)} | {'geçti' if c2['esik_icinde'] else 'GEÇMEDİ'} |")
+    L.append(f"| C3: {h['il']} {c3['hane_tipi']} neti / Türk-İş 4 kişi yoksulluk sınırı (seviye) | {_f(c3['bizim_net'])} | {_f(c3['dis'], 2)} | "
+             f"{_f(c3['oran'], 3)} | {'geçti' if c3['esik_icinde'] else 'GEÇMEDİ'} |")
+    L.append(f"| C4: {h['il']} {c3['hane_tipi']} gıdası / Türk-İş 4 kişi mutfak (yalnızca rapor) | {_f(c4['bizim_gida'])} | {_f(c4['dis'], 2)} | "
+             f"{_f(c4['oran'], 3)} | rapor |")
+    L.append("")
+    L.append(f"C2, 81 il ortancasıyla {_f(c2['ortanca_il_oran'], 3)}. C3 seviye karşılaştırmasıdır ve tek kişi karşılaştırmasıyla aynı yönde "
+             f"başarısız olması beklenir: tek kişi oranı {_f(c3['tek_kisi_oran'], 3)}, hane oranı {_f(c3['oran'], 3)}. "
+             + ("C3 ölçütü sağlandı." if c3["esik_icinde"] else
+                "C3 ölçütü SAĞLANMIYOR; sonuç dışarıdan doğrulanmadı sayılır (kalıcı işaret: `tests/test_hane.py::test_c3_seviye_turkis_dort_kisi` xfail strict). "
+                "Eşik gevşetilmedi, model eşiğe yaklaşmak için ayarlanmadı. Kapsam farkı tek kişidekiyle aynıdır: lokanta, eğitim ve aidat yok."))
+    L.append("")
+    if duy is not None and not duy.empty:
+        L.append("### 7.3 Hane varsayımlarının duyarlılığı (Ankara, hesaba girmez)")
+        L.append("")
+        L.append("Her satır sepet hattını gerçekten yeniden çalıştırır (`python -m gecim81.hane --duyarlilik`; ham tablo `cikti/hane_duyarlilik.csv`). "
+                 "Fark, varsayılan hane modeline göredir. 'Eğitim' satırı yalnızca HBS ortalama oranıyla (hane gıdası x 0,0156 x PLI x 1,05) tahmindir; "
+                 "çocuklu hanenin gerçek eğitim payı bunun çok üstünde olabilir, ölçülemedi.")
+        L.append("")
+        tipler = list(dict.fromkeys(duy["hane_tipi"]))
+        L.append("| Senaryo | " + " | ".join(f"{t} fark" for t in tipler) + " |")
+        L.append("|---|" + "---:|" * len(tipler))
+        for kod in [k for k in dict.fromkeys(duy["kod"]) if k != "taban"]:
+            d = duy[duy["kod"] == kod].set_index("hane_tipi")
+            hucre = [f"{_f(d.loc[t, 'ankara_fark_tl'])} TL ({_yuzde(d.loc[t, 'ankara_fark_pct'])})" if t in d.index else "-" for t in tipler]
+            L.append(f"| {d['aciklama'].iloc[0]} | " + " | ".join(hucre) + " |")
+        tb = duy[duy["kod"] == "taban"].set_index("hane_tipi")
+        L.append("| (taban) Ankara net | " + " | ".join(f"{_f(tb.loc[t, 'ankara_net'])} TL" if t in tb.index else "-" for t in tipler) + " |")
+        L.append("")
     return L
 
 
@@ -462,10 +616,14 @@ def md_uret(maas: pd.DataFrame, sonuc: dict, cfg: dict) -> str:
     if sonuc.get("kira_modeli") is not None:
         L.extend(kira_modeli_md(sonuc["kira_modeli"]))
     L.extend(isinma_md())
+    L.extend(kucuk_daire_md())
+    if sonuc.get("hane") is not None:
+        L.extend(hane_md(sonuc["hane"], sonuc.get("hane_duyarlilik")))
     a("## Yeniden üretme")
     a("")
     a("```")
     a("PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m gecim81.hesapla")
+    a("PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m gecim81.hane --duyarlilik")
     a("PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m gecim81.karsilastir")
     a("```")
     a("")
@@ -482,6 +640,8 @@ def main(argv: list[str] | None = None) -> int:
     cfg = config_oku()
     maas = maas_oku(a.maas)
     sonuc = karsilastir(maas, cfg)
+    if HANE_DUYARLILIK_YOLU.exists():
+        sonuc["hane_duyarlilik"] = pd.read_csv(HANE_DUYARLILIK_YOLU)
     from . import duyarlilik as _duy
     sonuc["duyarlilik"] = _duy.senaryolar()
     _duy.yaz(sonuc["duyarlilik"])
@@ -493,6 +653,10 @@ def main(argv: list[str] | None = None) -> int:
     for k in ("net", "kira_disi", "yalniz_kira"):
         print(f"BSGP {k}: rho {kr[k]['spearman_rho']:.3f}, r(log) {kr[k]['pearson_r_log']:.3f}")
     print(f"Asgari ücret üstü il: {sonuc['asgari']['ust_il_sayisi']}/81")
+    if "hane" in sonuc:
+        h = sonuc["hane"]
+        print(f"Hane: C1 {sum(r['esik_icinde'] for r in h['c1'])}/{len(h['c1'])}; C2 {h['c2']['oran']:.3f} (eşik içinde: {h['c2']['esik_icinde']}); "
+              f"C3 {h['c3']['oran']:.3f} (eşik içinde: {h['c3']['esik_icinde']}); C4 gıda {h['c4']['oran']:.3f}")
     print(f"SGK oran medyanı {sonuc['sgk']['oran_medyan']:.3f}, rho {sonuc['sgk']['spearman_rho']:.3f}")
     d = sonuc["duyarlilik"].set_index("kod")
     print("Duyarlılık (Ankara net fark %): " + ", ".join(f"{k} {v:+.1f}" for k, v in d["ankara_fark_pct"].items() if k != "taban"))

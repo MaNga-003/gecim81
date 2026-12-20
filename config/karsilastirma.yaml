@@ -18,3 +18,14 @@ sgk:
 # TÜİK GYKA (gelir ve yaşam koşulları) bölgesel yoksulluk sınırı: ham dosya data/ham/ içinde yoksa karşılaştırma atlanır.
 gyka:
   ham_dosya: "tuik_gyka_bolge.xls"
+
+# Hane karşılaştırması (docs/HANE_YONTEMI.md bölüm 8). Bu blok HESABA GİRMEZ; config/hane.yaml dış rakam taşımaz.
+# Türk-İş değerleri yukarıdaki 'turkis' bloğundan, eşik 'esik_oran'dan okunur.
+hane:
+  tuik_esdeger:
+    # TÜİK eşdeğer fert ölçeği = OECD-değiştirilmiş ölçek: ilk yetişkin 1; diğer 14 yaş üstü 0,5; 14 yaş altı çocuk 0,3.
+    # Değerler görev tanımından alındı; TÜİK yoksulluk bülteninden okunmadı, elle teyit edilmeli.
+    olcek: {ilk_yetiskin: 1.0, diger_14_yas_ustu: 0.5, cocuk_14_alti: 0.3}
+    kaynak: "TÜİK Gelir ve Yaşam Koşulları, eşdeğer fert ölçeği (OECD-değiştirilmiş); bülten metni okunmadı [teyit edilecek]"
+  turkis_hane: y2c2         # 4 kişilik Türk-İş yoksulluk sınırıyla kıyaslanan hane tipi (2 yetişkin + 2 çocuk)
+

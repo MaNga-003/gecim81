@@ -1,0 +1,293 @@
+# gecim81 - Hane hesabı (yetişkin 1 ya da 2, çocuk 0-4): model girdileri
+#
+# Yöntem, gerekçeler ve ölçümler: docs/HANE_YONTEMI.md. Bu dosya YALNIZCA hane hesabının girdilerini taşır.
+# Tek kişi (y1c0) için config/sepet.yaml değişmez ve y1c0 çıktısı bayt bayt eskisidir (docs/HANE_YONTEMI.md bölüm 9).
+#
+# DIŞ RAKAMLAR BU DOSYADA YOKTUR. Türk-İş yoksulluk sınırı, TÜİK eşdeğerlik ölçeği (1; 0,5; 0,3) ve benzeri karşılaştırma
+# değerleri hesaba girmez; yalnızca config/karsilastirma.yaml > hane bloğunda durur (docs/HANE_YONTEMI.md bölüm 8) ve
+# hesap bu dosyayı hiç açmaz. Buraya eklenmesi test_dis_deger_hesaba_girmiyor testini bozar.
+#
+# Etiketler (config/sepet.yaml ile aynı):
+#   kaynak_turu: dosya   -> data/ içindeki bir dosyadan kodla okunur, burada yalnızca okuma kuralı ve test referansı yazılıdır
+#   kaynak_turu: resmi   -> resmi yayından alındı (url verilmiştir)
+#   kaynak_turu: ikincil -> haber/kurum özeti; resmi belgeyle teyit edilmeli
+#   kaynak_turu: oneri   -> Ö: bu projenin normatif varsayımı, bir kaynağa dayanmaz
+#   kaynak_turu: turetilmis -> projenin kendi iki girdisinden hesaplanır (formül yazılıdır)
+#
+# Bu dosyadaki "referans" alanları kodun hesapladığı değerin test karşılaştırmasıdır; kod bunları kullanmaz, okur ve eşler.
+
+surum: 1
+tarih: "2026-12-20"
+kapsam: "Hane tipleri y1c0..y2c4. Yetişkin 1 ya da 2 (ikinci yetişkin eş/partner), çocuk 0-4. Sektör ve meslek maaşı yok."
+
+# ---------------------------------------------------------------------------------------------
+# 1) HANE TİPLERİ
+# ---------------------------------------------------------------------------------------------
+hane_tipleri:
+  # id: y<yetişkin>c<çocuk>. 'oda' ve 'oda_tipi' kuraldan (konut.oda_kurali) HESAPLANIR; burada test referansı olarak yazılıdır.
+  y1c0: {yetiskin: 1, cocuk: 0, ad: "Tek yetişkin",             oda: 2, oda_tipi: "1+1"}
+  y1c1: {yetiskin: 1, cocuk: 1, ad: "Tek yetişkin + 1 çocuk",   oda: 3, oda_tipi: "2+1"}
+  y1c2: {yetiskin: 1, cocuk: 2, ad: "Tek yetişkin + 2 çocuk",   oda: 3, oda_tipi: "2+1"}
+  y1c3: {yetiskin: 1, cocuk: 3, ad: "Tek yetişkin + 3 çocuk",   oda: 4, oda_tipi: "3+1"}
+  y1c4: {yetiskin: 1, cocuk: 4, ad: "Tek yetişkin + 4 çocuk",   oda: 4, oda_tipi: "3+1"}
+  y2c0: {yetiskin: 2, cocuk: 0, ad: "İki yetişkin",             oda: 2, oda_tipi: "1+1"}
+  y2c1: {yetiskin: 2, cocuk: 1, ad: "İki yetişkin + 1 çocuk",   oda: 3, oda_tipi: "2+1"}
+  y2c2: {yetiskin: 2, cocuk: 2, ad: "İki yetişkin + 2 çocuk",   oda: 3, oda_tipi: "2+1"}
+  y2c3: {yetiskin: 2, cocuk: 3, ad: "İki yetişkin + 3 çocuk",   oda: 4, oda_tipi: "3+1"}
+  y2c4: {yetiskin: 2, cocuk: 4, ad: "İki yetişkin + 4 çocuk",   oda: 4, oda_tipi: "3+1"}
+varsayilan_hane: y1c0     # parametre verilmezse hesap tek kişi çıktısını verir (geriye uyum)
+
+yetiskin:
+  ikinci_yetiskin: "es_partner"     # es_partner: çift odası kuralı (1 oda). Alternatif: "ayri_yetiskin" (her yetişkine 1 oda; kullaniciya sorulacak)
+  ikinci_yetiskin_gerekce: >
+    Tasarımdaki 'Evli çift' seçeneği (tasarim/index.html, Hane Yapısı) ikinci yetişkini eş olarak tanımlar; veri dosyası
+    (tasarim/veri) etiketi 'İki yetişkin'dir. Eurostat kuralı çifte tek oda sayar. Ürün kararı olarak kullanıcıya sorulur.
+
+cocuk:
+  yas_grubu: "0-11"                 # Eurostat 'iki çocuk için bir oda' sınıfı (12 yaş altı) ve TÜBER 6-11 yaş enerji düzeyi
+  yas_grubu_gerekce: >
+    Çocuk yaşı tasarımda yoktur. Eurostat aşırı kalabalık kuralı 12 yaş altı çocuğa iki çocuğa bir oda verir; 12-17 yaş ayrı
+    sınıftır. TÜBER enerji düzeyi için 6-11 yaş (okul çağı) alınır; 0-5 yaş çocuğun enerjisi daha düşüktür (TÜBER Ek 3.3.1: 1000-1400
+    kcal), 12-17 yaş daha yüksektir (1800-3000 kcal). Varsayılan 6-11 ortadadır; duyarlılık docs/HANE_YONTEMI.md bölüm 11.
+  alternatif_yas_gruplari: ["0-5", "12-17"]    # kod yalnızca '0-11' için tam; 12-17 oda kuralı aşağıda, TÜBER düzeyi tabloda
+
+# ---------------------------------------------------------------------------------------------
+# 2) KONUT: oda kuralı, oda -> m2, kira
+# ---------------------------------------------------------------------------------------------
+konut:
+  oda_kurali:
+    ad: "Eurostat aşırı kalabalık (overcrowding) ölçütünün asgari oda sayısı"
+    kaynak_turu: resmi
+    kaynak_url: "https://ec.europa.eu/eurostat/statistics-explained/index.php/Glossary:Overcrowding_rate"
+    oda_tanimi_url: "https://ec.europa.eu/eurostat/statistics-explained/index.php/EU_statistics_on_income_and_living_conditions_(EU-SILC)_methodology_-_housing_conditions"
+    oda_tanimi: >
+      Eurostat odası en az 4 m2'dir; yatak odası, yemek odası, oturma odası sayılır; banyo, tuvalet, koridor, antre sayılmaz;
+      mutfak yalnızca içinde pişirme olan oda başka amaçla da kullanılıyorsa sayılır. TÜİK oda sayısı salon dahil, mutfak-banyo-wc
+      hariçtir (data/ham/tuik_oda_sayisi_2021.xls başlık notu); iki tanım uyumludur. 1+1 = 2 oda.
+    # Asgari oda = hane_odasi + yetiskin_birimi_basina + cocuk_cifti_basina x ceil(cocuk / 2)   (12 yaş altı çocuk)
+    hane_odasi: 1                     # 'bir oda hane için'
+    tek_yetiskin_odasi: 1             # 18 yaş üstü her bekâr kişi için bir oda
+    cift_odasi: 1                     # çift başına bir oda (ikinci yetişkin es_partner iken)
+    cocuk_odasi_12_alti: {cocuk_sayisi_basina: 2, oda: 1}    # iki çocuğa bir oda
+    cocuk_odasi_12_17: "cinsiyet bilinmediği için muhafazakâr: her çocuğa bir oda (ayni cinsiyetten iki kişiye bir oda kuralı kullanılmaz)"
+    en_buyuk_oda_sayisi: 4            # 0-4 çocukla 12 yaş altı kuralında en çok 1+1+2 = 4 oda (3+1). 5 oda yalnızca 12-17 yaş duyarlılığında doğar.
+    tek_kisi_siniri: >
+      y1c0 = 1 + 1 = 2 oda = 1+1 çıkar; kullanıcı kararıyla (tek kişi 50 m2, 1+1) örtüşür. Bu kural y1c0'ı DEĞİŞTİRMEZ,
+      doğrular; 50 m2 sabittir (aşağıda).
+  m2:
+    # Tek kişi 1+1 = 50 m2 kullanıcı kararıdır ve DEĞİŞMEZ. Diğer oda sayıları resmi program/satış duyurularından alınan
+    # tip büyüklüğü ORANLARIYLA bu 50 m2'ye bağlanır: m2(oda) = 50 x oran zinciri. Oranlar aynı program/aynı ölçü tabanında
+    # (net m2) iki komşu tip arasında ölçülür.
+    tek_kisi_1arti1_m2: 50
+    tek_kisi_kaynak_turu: oneri       # kullanıcı kararı (docs/ARASTIRMA.md bölüm 0)
+    zincir:
+      - {oda: 2, tip: "1+1", m2_yontemi: sabit, m2: 50}
+      - {oda: 3, tip: "2+1", m2_yontemi: oran, pay_tip: "2+1", payda_tip: "1+1", kaynak: ev_sahibi_turkiye}
+      - {oda: 4, tip: "3+1", m2_yontemi: oran, pay_tip: "3+1", payda_tip: "2+1", kaynak: toki_satis_duyurulari}
+    ev_sahibi_turkiye:
+      ad: "Ev Sahibi Türkiye (500 bin sosyal konut) konut tipleri, ÇŞİDB ve TOKİ"
+      kaynak_turu: resmi
+      kaynak_url: "https://evsahibiturkiye.gov.tr/assets/docs/kitap.pdf"
+      kaynak_notu: >
+        Sayfa 5-6 (ödeme planı) ve soru-cevap 13: 150 bin adet 55 m2 1+1, 150 bin adet 65 m2 2+1, 200 bin adet 80 m2 2+1.
+        Belge 'net' ya da 'brüt' demez. Aynı projenin iki tipi aynı tabanda ölçüldüğünden yalnızca ORAN kullanılır.
+        En küçük 2+1 tipi (65 m2) alınır (minimum yaşam ilkesi). Dosya PDF'tir; metin glif kodludur (kimlik = ASCII - 29 ile çözüldü).
+      m2_tipler: {"1+1": 55, "2+1_en_kucuk": 65, "2+1_buyuk": 80}
+      referans_oran_2arti1_1arti1: 1.181818     # 65 / 55 (test referansı)
+    toki_satis_duyurulari:
+      ad: "TOKİ satış duyurusu / ön bilgilendirme formları, 2025 (2+1 ve 3+1 net alan)"
+      kaynak_turu: resmi
+      kaynak_notu: >
+        Her duyuruda tipin en küçük net ve brüt alanı alınır (aralık varsa alt uç; tek büyüklük varsa o). Ölçü, formdaki
+        'Net Alan' satırıdır (yürürlükteki imar yönetmeliği ölçütü, sıva kalınlığına göre değişebilir). 9 duyuru, oran = 3+1 ortanca net / 2+1 ortanca net.
+        Kilis (20250505T1509313416) duyurusu okunmadı. Aykırı iki duyuru (Selçuk Ocak: büyük tip; Akseki 3+1) ortancayı bozmaz; hepsi dahildir.
+      oran_istatistigi: ortanca
+      duyurular:     # id = toki.gov.tr/satis/files/projects/<id>.pdf ; net/brut: en küçük tip, m2
+        - {id: "20250106T1754570899", yer: "Trabzon Tonya",       net_2arti1: 68.62, net_3arti1: 84.98,  brut_2arti1: 85.70,  brut_3arti1: 104.62}
+        - {id: "20250123T1001444790", yer: "İzmir Selçuk (Ocak)",  net_2arti1: 87.38, net_3arti1: 118.31, brut_2arti1: 123.13, brut_3arti1: 161.37}
+        - {id: "20250124T1223185596", yer: "İzmir Seferihisar",    net_2arti1: 68.87, net_3arti1: 84.3,   brut_2arti1: 86.38,  brut_3arti1: 105.16}
+        - {id: "20250509T1045160161", yer: "K.Maraş Pazarcık",     net_2arti1: 68.85, net_3arti1: 84.09,  brut_2arti1: 86.59,  brut_3arti1: 104.34}
+        - {id: "20250710T1419364794", yer: "Diyarbakır Bismil",    net_2arti1: 68.62, net_3arti1: 84.56,  brut_2arti1: 86.20,  brut_3arti1: 104.88}
+        - {id: "20250627T0936418288", yer: "İzmir Selçuk (Temmuz)", net_2arti1: 69.32, net_3arti1: 83.96, brut_2arti1: 85.63,  brut_3arti1: 106.83}
+        - {id: "20250723T1647328649", yer: "Ankara Evren",         net_2arti1: 68.9,  net_3arti1: 84.46,  brut_2arti1: 87.42,  brut_3arti1: 105.47}
+        - {id: "20250807T1528437273", yer: "Antalya Akseki",       net_2arti1: 68.0,  net_3arti1: 96.81,  brut_2arti1: 86.98,  brut_3arti1: 125.49}
+        - {id: "20250808T1740139775", yer: "Kocaeli Körfez",       net_2arti1: 66.92, net_3arti1: 84.09,  brut_2arti1: 85.62,  brut_3arti1: 105.27}
+      referans_ortanca_net_2arti1: 68.85
+      referans_ortanca_net_3arti1: 84.46
+      referans_oran_3arti1_2arti1: 1.226725    # 84,46 / 68,85 (test referansı; brüt ortancalar 105,27 / 86,38 = 1,2187 yan kontrol)
+    referans_m2: {2: 50.0, 3: 59.0909, 4: 72.4883}     # 50 -> 50 x 65/55 -> x 1,226725 (test referansı; kod zincirden hesaplar)
+    mutlak_ust_senaryo: {2: 55.0, 3: 68.85, 4: 84.46}  # yalnızca duyarlılık: resmi tip büyüklükleri 50 m2'ye bağlanmadan (hesaba girmez)
+  kira:
+    yontem: "kira_tl = m2(oda) x TCMB birim kira (TL/m2, aynı il değeri) x kucuk_konut_duzeltmesi (1,0) x küçük daire primi(m2)"
+    birim_kira: "config/sepet.yaml > konut.kira (aynı dosya, aynı il, aynı çeyrek; 7 ilde model tahmini)"
+    bsgp_olcekleme: false
+  kucuk_daire_primi_hane:
+    # config/sepet.yaml > konut.kucuk_daire_primi 50 m2'lik 1+1 içindir (kullanıcı kararı: ulusal 1,10). Prim, küçük dairenin
+    # 'tüm konutlara göre' fazla birim kirasıdır; daire büyüdükçe 1'e yaklaşır. Hane için m2'ye göre doğrusal sönümlenir.
+    yontem: "sonumlu"                 # sonumlu | sabit (sabit: her hanede sepet.yaml oranı; kullaniciya sorulacak)
+    formul: "prim(m2) = 1 + (prim_50 - 1) x (A_ref - m2) / (A_ref - 50), m2 >= A_ref ise 1"
+    A_ref_m2: 104.77
+    A_ref_kaynak: "data/kucuk_daire_prim.csv, Yayar ve Bursal (2019) satırı: TÜİK HBS 2017 ortalama konut 104,77 m2 (prim tanımındaki 'tüm konutlar' tabanı)"
+    A_ref_kaynak_turu: ikincil
+    prim_50: "config/sepet.yaml > konut.kucuk_daire_primi.ulusal.oran (şimdi 1,10) ; yontem 'yok' ise 1,0 ve sönüm yoktur"
+    referans_prim_3oda: 1.0834       # prim_50 = 1,10, m2 = 59,0909 (test referansı)
+    referans_prim_4oda: 1.0589       # prim_50 = 1,10, m2 = 72,4883
+    kira_araligi: "net_alt90 / net_ust90: prim aralığının uçları da aynı sönümle ölçeklenir (alt 1,0 sönümsüz kalır; ust için ust - 1 sönümlenir)"
+
+# ---------------------------------------------------------------------------------------------
+# 3) ENERJİ VE SU
+# ---------------------------------------------------------------------------------------------
+enerji_su:
+  kisi_ustu:
+    ad: "Kişi ölçek üssü epsilon (elektrik ve doğalgaz tabanı, ev eşyası, iletişim)"
+    kaynak_turu: turetilmis
+    formul: "epsilon = ln(E_hane / E_1) / ln(n_ortalama_hane)"
+    girdiler:
+      E_1: "config/sepet.yaml > enerji_su.elektrik.miktar_aylik (132 kWh/ay, tek kişi 1+1)"
+      E_hane: "ulusal hane ortalaması aylık elektrik, config/sepet.yaml > enerji_su.elektrik.miktar_hesabi: 2.824 kWh/yıl / 12 = 235,333 kWh/ay (EMO/EPDK 2024, ikincil)"
+      n_ortalama_hane: "data/Il_Gostergeleri_81_Il.xlsx > 81 İl Veri > 'Ortalama hanehalkı büyüklüğü (-)' (TÜİK ADNKS 2025), il hane sayısı (data/ham/tuik_oda_sayisi_2021.xls) ağırlıklı ortalama"
+    sayisal_girdiler:                       # kodun okuduğu sayılar (metin girdilerinin sayısal karşılığı)
+      E_hane_kwh_yil: 2824                  # EMO/EPDK 2024 aktarımı (ikincil), config/sepet.yaml > enerji_su.elektrik.miktar_hesabi ile aynı
+      E_1_kaynagi: "config/sepet.yaml > enerji_su.elektrik.miktar_aylik"
+    referans_n_ortalama_hane: 3.0741        # test referansı (basit ortalama 3,1070; TÜİK 2025 ulusal 3,08 [İ] ile uyumlu)
+    referans_epsilon: 0.5149                # ln(235,333/132) / ln(3,0741) = 0,57820 / 1,12302
+    uyari: >
+      epsilon bağımsız bir ölçüm DEĞİLDİR: uç noktalardan biri (132 kWh) mevcut oda-oranı varsayımının (2 / 3,5696 = 0,5603) ürünüdür.
+      Tek kişi değeri sabit kalır; epsilon yalnızca kişi eklenince eğimi verir. Duyarlılık: epsilon 0,35 ve 1,0 (docs/HANE_YONTEMI.md bölüm 11).
+    olcek_orani: "kisi_carpani(n) = n ^ epsilon  (n = yetişkin + çocuk; çocuk da bir kişi sayılır)"
+  elektrik:
+    formul: "kWh(hane) = 132 x n ^ epsilon"
+    olcek: kisi_ussu
+  dogalgaz:
+    # Mevcut il bazında ısınma ölçeklemesi KORUNUR (isinma.py, us_hdd). gaz_il(1 kişi, 1+1 50 m2) = taban + isinma_il; taban = t x 48,1.
+    formul: "m3(hane, il) = taban x n ^ epsilon + (gaz_il - taban) x m2(hane) / 50"
+    taban: "sıcak su ve pişirme (yaz Tem-Ağu, gecim81.isinma.taban_payi() x 48,1): kişi ölçek üssüne bağlıdır"
+    isinma: "(gaz_il - taban): ısıtılan alana (m2) orantılı; HDD ölçeklemesi aynen sürer"
+    isinma_gerekce: >
+      Isıtma enerjisi ihtiyacı ısıtılan büyüklüğe göre ifade edilir (kWh/m2-yıl ya da kWh/m3-yıl; Binalarda Isı Yalıtımı Yönetmeliği
+      yıllık ısıtma enerjisi sınır değerlerini kullanım alanı ya da hacim başına verir; Resmî Gazete 9.10.2008,
+      https://resmigazete.gov.tr/eskiler/2008/10/20081009-2.htm [İ: yönetmelik metni okunmadı; birimin alan/hacim başına olduğu arama özetinden]).
+      Orantı katsayısı 1 alınır (yüzey/hacim oranı ve ortak duvar farkı yok sayılır, Ö).
+    tarife: "ulusal tek tarife (TÜİK ortalama fiyat), değişmez"
+    kademe_notu: "kademe aşımı yalnızca raporlanır (docs/ISINMA_YONTEMI.md bölüm 7); hane tüketimi büyüdüğü için büyük hanelerde soğuk il kış ayı limiti kontrolü rapora eklenir, hesaba girmez"
+    olcek: "taban: kisi_ussu ; isinma: m2"
+  su:
+    formul: "m3(hane) = 4,4 x n  (146 L/kişi/gün, config/sepet.yaml > enerji_su.su)"
+    olcek: kisi_basi_dogrusal
+    gerekce: "Su kullanımı kişi başı ölçülür (ASKİ ölçümü, ikincil); ölçek ekonomisi uygulanmaz, çocuk da tam kişi sayılır (Ö; çocuk daha az kullanıyorsa yön: aşağı yanlı değil, yukarı yanlı)."
+
+# ---------------------------------------------------------------------------------------------
+# 4) GIDA
+# ---------------------------------------------------------------------------------------------
+gida:
+  kaynak_turu: resmi
+  kaynak_url: "https://hsgm.saglik.gov.tr/depo/birimler/saglikli-beslenme-ve-hareketli-hayat-db/Dokumanlar/Kitaplar/Turkiye-Beslenme-Rehberi-ingilizce.pdf"
+  kaynak_notu: >
+    T.C. Sağlık Bakanlığı TÜBER (İngilizce baskı, 2015): Ek 3.3.1 (sayfa 208; enerji düzeyi - yaş, cinsiyet, etkinlik eşlemesi)
+    ve Ek 3.1.1 (sayfa 204; enerji düzeyine göre günlük/haftalık porsiyon). Tablolar PDF'ten görüntü olarak okundu. 2022 baskısı
+    elle teyit edilmedi (docs/SEPET_YONTEMI.md bölüm 5.1 ile aynı sınır).
+  birinci_yetiskin: {enerji_kcal: 2200}      # config/sepet.yaml > gida.enerji_hedefi, DEĞİŞMEZ (tek kişi bayt bayt aynı)
+  ikinci_yetiskin:
+    enerji_kcal: 2200
+    cinsiyet_varsayimi: "cinsiyetten bağımsız: birinci yetişkinle aynı desen (TÜBER Ek 3.3.1: erkek düşük etkin 18-49 yaş = 2200; kadın etkin 30-59 yaş = 2200; kadın düşük etkin 18-39 yaş = 1800)"
+    gerekce: "Tek kişi sepeti cinsiyetten bağımsız kuruldu (2200); ikinci yetişkin için aynı ilke. Kadın düşük etkin varsayımı 1800 kcal duyarlılık olarak ölçüldü (docs/HANE_YONTEMI.md bölüm 11)."
+  cocuk:
+    yas_grubu: "6-11"
+    enerji_kcal: 1800
+    gerekce: >
+      TÜBER Ek 3.3.1, orta etkin (PAL 1,6) sütunu: erkek 6-7 yaş 1600, 8-10 yaş 1800, 11-12 yaş 2000; kız 5-6 yaş 1400, 7-9 yaş 1600, 10-11 yaş 1800.
+      6-11 yaşın yaş ve cinsiyet ortalaması 1700'dür; TÜBER deseni yalnızca 200 kcal'lik düzeylerde vardır (1600 ya da 1800);
+      yeterlilik için üst düzey (1800) seçildi. 1600 duyarlılıktır.
+    duyarlilik_kcal: [1600]
+  # TÜBER Ek 3.1.1 porsiyonları (günlük; yağ g/gün; isteğe bağlı enerji 75 kcal çarpanının aralık ortası). Grup çarpanı = desen / 2200 deseni.
+  # Çarpan, config/sepet.yaml > gida.kalemler[].tuber_grubu eşlemesiyle her kaleme uygulanır; kalem miktarı x çarpan x fiyat.
+  desenler:
+    2200: {sut_grubu: 3.0, et_grubu: 1.5, baklagil: 0.5, kuruyemis: 0.5, ekmek_tahil: 5.0, meyve: 2.5, sebze: 3.5, yag: 35, isteye_bagli: 3.5}
+    1800: {sut_grubu: 3.0, et_grubu: 1.5, baklagil: 0.5, kuruyemis: 0.5, ekmek_tahil: 4.0, meyve: 2.0, sebze: 2.5, yag: 25, isteye_bagli: 1.5}
+    1600: {sut_grubu: 2.5, et_grubu: 1.5, baklagil: 0.5, kuruyemis: 0.5, ekmek_tahil: 3.5, meyve: 2.0, sebze: 2.5, yag: 20, isteye_bagli: 1.0}
+  isteye_bagli_notu: "Ek 3.1.1 son satırı (75 kcal çarpanı): 2200 için 3-4, 1800 için 1-2, 1600 için 0-2; tabloda aralık ortası alınır (3,5; 1,5; 1,0)."
+  tuber_disi_kalemler: {cay: "çocuk için enerji oranı (kcal/2200); TÜBER'de yok, Ö"}
+  grup_carpani_kurali: "carpan(grup, kcal) = desen[kcal][grup] / desen[2200][grup]; tuber_disi: kcal / 2200"
+  referans_carpanlar_1800: {sut_grubu: 1.0, et_grubu: 1.0, baklagil: 1.0, kuruyemis: 1.0, ekmek_tahil: 0.8, meyve: 0.8, sebze: 0.7143, yag: 0.7143, isteye_bagli: 0.4286, tuber_disi: 0.8182}
+  cocuk_notu: "Süt ve et grubu çocukta enerjiyle azalmaz (TÜBER desenleri 1800'de süt 3, et 1,5); düz kcal oranı (0,818) bu gruplarda eksik sayardı."
+  fiyat: "değişmez: aynı ulusal fiyat x PLI_gida(il)"
+  bsgp: "gıda kalemleri PLI_gida ile ölçeklenir (sepet.yaml gibi)"
+
+# ---------------------------------------------------------------------------------------------
+# 5) GÖRELİ KALEMLER (gıdaya çapalı HBS oranları): hanede ölçek, çift sayım yok
+# ---------------------------------------------------------------------------------------------
+gorece:
+  ilke: >
+    Her göreli kalem = gida_TL_ulusal(TEK KİŞİ, 2200 kcal) x oran_g x PLI_g x olcek_g(hane). Çapa, hanenin gıdası değil TEK KİŞİLİK
+    ulusal gıdadır; hane büyüklüğü yalnızca olcek_g çarpanında bir kez girer. Böylece kişi sayısı çapa ile ölçek çarpanında iki kez sayılmaz.
+    olcek_g(y1c0) = 1 olduğundan tek kişi çıktısı değişmez.
+  olcekler:
+    gida_katsayisi:      # = hane gıdası (ulusal, PLI'sız, TÜBER deseniyle) / tek kişi gıdası. Çocuk 0,82 yetişkin eder (1800/2200 desenleri).
+      kalemler: [giyim, saglik, sosyal_kultur, kisisel_bakim_cesitli]
+      gerekce: "Kişisel kalemler kişiyle ve kişinin tükettiğiyle artar; HBS oranı hane gıdasına uygulanınca, ortalama hane bileşiminde HBS payı yeniden üretilir."
+    yetiskin_sayisi:
+      kalemler: [ulasim]
+      gerekce: >
+        Ulaşım HBS 'Ulaştırma' payıdır (araç alımı, yakıt, bakım dahil; yöntem DEĞİŞMEZ, kullanıcı kararı). Çocuk (12 yaş altı) araç gideri doğurmaz; her
+        yetişkin ayrı gider çeker (ölçek ekonomisi uygulanmaz, Ö). İlk aday (tüm göreli kalemler hane gıdasıyla doğrusal) ölçümde çocuk başına
+        yetişkin ulaşımının 0,82'sini üretti; mantıksız bulunup reddedildi (docs/HANE_YONTEMI.md bölüm 5.2, sıra kaydı).
+    kisi_ussu:
+      kalemler: [ev_esyasi_bakim, iletisim]
+      ust: "enerji_su.kisi_ustu (epsilon)"
+      gerekce: "Hane düzeyinde ortak kalemler (beyaz eşya, internet, temizlik): config/sepet.yaml'daki olcek etiketleri hane_basi ve karma. Aynı kişi üssü kullanılır (Ö: ayrı bir ölçüm yoktur); duyarlılık epsilon 0,35-1,0."
+  sabit_sifir:
+    egitim: {tutar_tl: 0, not: "kullanıcı kararı: eğitim sepete eklenmez; çocuklu hanede etkisi docs/HANE_YONTEMI.md bölüm 5.3'te"}
+    lokanta: {dahil: false, not: "kullanıcı kararı: lokanta eklenmez"}
+    aidat: {aylik_tl: 0, not: "kullanıcı kararı: aidat eklenmez"}
+  egitim_etki_olcusu: "hane_gida_ulusal x 0,0156 x PLI_egitim x 1,05 (yalnızca rapor; hesaba girmez; oran config/sepet.yaml > egitim.oran)"
+
+# ---------------------------------------------------------------------------------------------
+# 6) BEKLENMEDİK GİDER PAYI
+# ---------------------------------------------------------------------------------------------
+beklenmedik_gider:
+  carpan: "config/sepet.yaml > parametreler.beklenmedik_gider_carpani (1,05) hane ara toplamına AYNEN uygulanır"
+  gerekce: "Kullanıcı kararı (tek kişi için verildi); hane için ayrı bir pay önerilmez, ölçeklenmez. Tutar zaten ara toplamla birlikte büyür."
+
+# ---------------------------------------------------------------------------------------------
+# 7) BRÜT: gelir modeli
+# ---------------------------------------------------------------------------------------------
+brut:
+  gelir_modelleri:
+    tek_gelir:
+      ad: "Tek gelirli hane: hanenin bütün neti tek maaşla"
+      kural: "brut = vergi.brutlestir(net_hane)"
+      uygulanir: [y1c0, y1c1, y1c2, y1c3, y1c4, y2c0, y2c1, y2c2, y2c3, y2c4]
+    iki_esit_gelir:
+      ad: "İki yetişkinli hane: iki eşit gelir"
+      kural: "brut_kisi_basi = vergi.brutlestir(net_hane / 2); brut_hane = 2 x brut_kisi_basi (her çalışan için ayrı bordro_yil)"
+      uygulanir: [y2c0, y2c1, y2c2, y2c3, y2c4]
+  varsayilan_goruntu: {y1: tek_gelir, y2: iki_esit_gelir}     # ürün kararı; veri ikisini de taşır (kullaniciya sorulacak)
+  vergi_indirimi:
+    aile_cocuk_indirimi: false
+    gerekce: >
+      Asgari geçim indirimi (eş ve çocuk sayısına bağlı) 7349 sayılı Kanun md. 3(b) ile Gelir Vergisi Kanunu md. 32'nin
+      yürürlükten kaldırılmasıyla 1/1/2022 ücret ödemelerinden itibaren yoktur; yerine herkes için aynı asgari ücret istisnası
+      gelmiştir (GVK 23/1, md. 2). Medeni durum ve çocuk sayısı brüt hesabını değiştirmez.
+    kaynak_url: "https://www.resmigazete.gov.tr/eskiler/2021/12/20211225-2.htm"
+    kaynak_turu: resmi
+    kontrol_2026: >
+      2026 için eş ya da çocuğa bağlı yeni bir ücret vergisi indirimi bulunamadı: EY Sosyal Güvenlik ve İş Mevzuatı Sirküler 2026/1'de
+      yalnızca engellilik indirimi geçer; 7587 sayılı Kanun (RG 1.7.2026) vergi hükümlerinde ücretlilere yönelik indirim yok (kanun
+      metni değil, hukuk-vergi bültenleri özeti okundu: İ). Çocuk yardımı istisnası işverenin ödediği yardım içindir, genel indirim değildir.
+    teyit: "kod yazılınca GVK md. 23 ve md. 89 güncel metni mevzuat.gov.tr'den (robots.txt'ye bakılarak) elle teyit edilmeli"
+  bakmakla_yukumlu: "ek SGK primi gerekmez (bakmakla yükümlü olunan kişi sağlık hakkı, 5510 sayılı Kanun) [Ö: kanun maddesi bu görevde okunmadı]; sağlık kalemi (cepten) HBS oranıdır, değişmez"
+  sinir: "12 ay aynı brüt, zam yok (config/vergi_2026.yaml); ikinci çalışan için de asgari ücret istisnası ayrı uygulanır"
+
+# ---------------------------------------------------------------------------------------------
+# 8) KAYNAK URL'LERİ (özet)
+# ---------------------------------------------------------------------------------------------
+kaynaklar:
+  - {ad: "Eurostat: overcrowding rate", url: "https://ec.europa.eu/eurostat/statistics-explained/index.php/Glossary:Overcrowding_rate", tur: resmi}
+  - {ad: "Eurostat: EU-SILC housing conditions (oda tanımı)", url: "https://ec.europa.eu/eurostat/statistics-explained/index.php/EU_statistics_on_income_and_living_conditions_(EU-SILC)_methodology_-_housing_conditions", tur: resmi}
+  - {ad: "Ev Sahibi Türkiye konut tipleri (ÇŞİDB/TOKİ)", url: "https://evsahibiturkiye.gov.tr/assets/docs/kitap.pdf", tur: resmi}
+  - {ad: "TOKİ satış duyuruları (9 proje, 2025)", url: "https://www.toki.gov.tr/satis/files/projects/<id>.pdf", tur: resmi, not: "id'ler konut.m2.toki_satis_duyurulari.duyurular içinde"}
+  - {ad: "TÜBER (T.C. Sağlık Bakanlığı, İngilizce baskı)", url: "https://hsgm.saglik.gov.tr/depo/birimler/saglikli-beslenme-ve-hareketli-hayat-db/Dokumanlar/Kitaplar/Turkiye-Beslenme-Rehberi-ingilizce.pdf", tur: resmi}
+  - {ad: "TÜİK oda sayısı 2021 (BKNA)", url: "data/ham/tuik_oda_sayisi_2021.xls", tur: dosya}
+  - {ad: "TÜİK ADNKS ortalama hanehalkı büyüklüğü 2025", url: "data/Il_Gostergeleri_81_Il.xlsx", tur: dosya}
+  - {ad: "7349 sayılı Kanun (Resmî Gazete 25.12.2021, sayı 31700)", url: "https://www.resmigazete.gov.tr/eskiler/2021/12/20211225-2.htm", tur: resmi}
+  - {ad: "EMO/EPDK ulusal hane elektrik tüketimi (aktarım)", url: "https://www.birgun.net/haber/emodan-gizli-elektrik-zammi-uyarisi-665387", tur: ikincil}

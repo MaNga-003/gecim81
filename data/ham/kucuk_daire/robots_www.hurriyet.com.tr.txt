@@ -1,0 +1,51 @@
+User-agent:*
+Disallow: /ad/
+Disallow: /api/
+Disallow: /arkadasimamektup/
+Disallow: /okurtemsilcisi/
+Disallow: /widgets/
+Disallow: /_includes/
+Disallow: /_othernews/
+Disallow: /_test/
+Disallow: /_includescms/
+Disallow: /arama/
+Disallow: /winapp/
+Disallow: /9927946,
+Disallow: /9927946/
+
+User-agent: Flipboard
+User-agent: FlipboardProxy
+Allow: /api/
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: ChatGPT-User
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: OAI-SearchBot
+Disallow: /
+
+User-agent: quillbot.com
+Disallow: /
+
+User-agent: PerplexityBot
+Disallow: /
+
+User-agent: TurnitinBot
+Disallow: /
+
+User-agent: AmazonAdBot
+Allow: /

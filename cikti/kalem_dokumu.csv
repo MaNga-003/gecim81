@@ -1,5 +1,5 @@
 plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
-1,Adana,kira,konut,10757.5,tcmb_birim_kira,10760.0
+1,Adana,kira,konut,11833.250000000002,tcmb_birim_kira,11830.0
 1,Adana,aidat,konut,0.0,sabit,0.0
 1,Adana,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 1,Adana,dogalgaz,enerji_su,749.7804873723128,normatif_tufe,750.0
@@ -42,7 +42,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 1,Adana,sosyal_kultur,diger,346.3435740966184,gorece_hbs_bsgp,350.0
 1,Adana,kisisel_bakim_cesitli,diger,725.3188647394677,gorece_hbs_bsgp,730.0
 1,Adana,egitim,diger,0.0,sabit_sifir,0.0
-2,Adıyaman,kira,konut,7000.0,tcmb_birim_kira,7000.0
+2,Adıyaman,kira,konut,7700.000000000001,tcmb_birim_kira,7700.0
 2,Adıyaman,aidat,konut,0.0,sabit,0.0
 2,Adıyaman,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 2,Adıyaman,dogalgaz,enerji_su,902.9436057149941,normatif_tufe,900.0
@@ -85,7 +85,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 2,Adıyaman,sosyal_kultur,diger,325.5809901347391,gorece_hbs_bsgp,330.0
 2,Adıyaman,kisisel_bakim_cesitli,diger,715.19181275496,gorece_hbs_bsgp,720.0
 2,Adıyaman,egitim,diger,0.0,sabit_sifir,0.0
-3,Afyonkarahisar,kira,konut,8850.0,tcmb_birim_kira,8850.0
+3,Afyonkarahisar,kira,konut,9735.0,tcmb_birim_kira,9740.0
 3,Afyonkarahisar,aidat,konut,0.0,sabit,0.0
 3,Afyonkarahisar,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 3,Afyonkarahisar,dogalgaz,enerji_su,1052.8859096064693,normatif_tufe,1050.0
@@ -128,7 +128,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 3,Afyonkarahisar,sosyal_kultur,diger,335.0229076672875,gorece_hbs_bsgp,340.0
 3,Afyonkarahisar,kisisel_bakim_cesitli,diger,742.6847746374298,gorece_hbs_bsgp,740.0
 3,Afyonkarahisar,egitim,diger,0.0,sabit_sifir,0.0
-4,Ağrı,kira,konut,5555.0,tcmb_birim_kira,5560.0
+4,Ağrı,kira,konut,6110.500000000001,tcmb_birim_kira,6110.0
 4,Ağrı,aidat,konut,0.0,sabit,0.0
 4,Ağrı,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 4,Ağrı,dogalgaz,enerji_su,1221.3578178196594,normatif_tufe,1220.0
@@ -171,7 +171,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 4,Ağrı,sosyal_kultur,diger,339.21740383061706,gorece_hbs_bsgp,340.0
 4,Ağrı,kisisel_bakim_cesitli,diger,685.0017332539749,gorece_hbs_bsgp,690.0
 4,Ağrı,egitim,diger,0.0,sabit_sifir,0.0
-5,Amasya,kira,konut,9134.5,tcmb_birim_kira,9130.0
+5,Amasya,kira,konut,10047.95,tcmb_birim_kira,10050.0
 5,Amasya,aidat,konut,0.0,sabit,0.0
 5,Amasya,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 5,Amasya,dogalgaz,enerji_su,980.4874488149181,normatif_tufe,980.0
@@ -214,7 +214,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 5,Amasya,sosyal_kultur,diger,355.61000409485183,gorece_hbs_bsgp,360.0
 5,Amasya,kisisel_bakim_cesitli,diger,746.1535471604252,gorece_hbs_bsgp,750.0
 5,Amasya,egitim,diger,0.0,sabit_sifir,0.0
-6,Ankara,kira,konut,12703.5,tcmb_birim_kira,12700.0
+6,Ankara,kira,konut,13973.85,tcmb_birim_kira,13970.0
 6,Ankara,aidat,konut,0.0,sabit,0.0
 6,Ankara,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 6,Ankara,dogalgaz,enerji_su,1027.670928568669,normatif_tufe,1030.0
@@ -257,7 +257,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 6,Ankara,sosyal_kultur,diger,346.5362662911602,gorece_hbs_bsgp,350.0
 6,Ankara,kisisel_bakim_cesitli,diger,758.6470075186712,gorece_hbs_bsgp,760.0
 6,Ankara,egitim,diger,0.0,sabit_sifir,0.0
-7,Antalya,kira,konut,14068.0,tcmb_birim_kira,14070.0
+7,Antalya,kira,konut,15474.800000000001,tcmb_birim_kira,15470.0
 7,Antalya,aidat,konut,0.0,sabit,0.0
 7,Antalya,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 7,Antalya,dogalgaz,enerji_su,761.8048912976616,normatif_tufe,760.0
@@ -300,7 +300,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 7,Antalya,sosyal_kultur,diger,346.57411654365944,gorece_hbs_bsgp,350.0
 7,Antalya,kisisel_bakim_cesitli,diger,720.1891968982585,gorece_hbs_bsgp,720.0
 7,Antalya,egitim,diger,0.0,sabit_sifir,0.0
-8,Artvin,kira,konut,8547.5,tcmb_birim_kira,8550.0
+8,Artvin,kira,konut,9402.25,tcmb_birim_kira,9400.0
 8,Artvin,aidat,konut,0.0,sabit,0.0
 8,Artvin,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 8,Artvin,dogalgaz,enerji_su,1002.4504325443912,normatif_tufe,1000.0
@@ -343,7 +343,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 8,Artvin,sosyal_kultur,diger,354.98719539463644,gorece_hbs_bsgp,350.0
 8,Artvin,kisisel_bakim_cesitli,diger,768.9063432010897,gorece_hbs_bsgp,770.0
 8,Artvin,egitim,diger,0.0,sabit_sifir,0.0
-9,Aydın,kira,konut,12860.499999999998,tcmb_birim_kira,12860.0
+9,Aydın,kira,konut,14146.55,tcmb_birim_kira,14150.0
 9,Aydın,aidat,konut,0.0,sabit,0.0
 9,Aydın,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 9,Aydın,dogalgaz,enerji_su,820.9365521670263,normatif_tufe,820.0
@@ -386,7 +386,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 9,Aydın,sosyal_kultur,diger,352.5510155065008,gorece_hbs_bsgp,350.0
 9,Aydın,kisisel_bakim_cesitli,diger,781.7011164267994,gorece_hbs_bsgp,780.0
 9,Aydın,egitim,diger,0.0,sabit_sifir,0.0
-10,Balıkesir,kira,konut,12198.0,tcmb_birim_kira,12200.0
+10,Balıkesir,kira,konut,13417.800000000001,tcmb_birim_kira,13420.0
 10,Balıkesir,aidat,konut,0.0,sabit,0.0
 10,Balıkesir,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 10,Balıkesir,dogalgaz,enerji_su,959.5200105600871,normatif_tufe,960.0
@@ -429,7 +429,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 10,Balıkesir,sosyal_kultur,diger,359.3158879077362,gorece_hbs_bsgp,360.0
 10,Balıkesir,kisisel_bakim_cesitli,diger,724.569257117973,gorece_hbs_bsgp,720.0
 10,Balıkesir,egitim,diger,0.0,sabit_sifir,0.0
-11,Bilecik,kira,konut,9091.0,tcmb_birim_kira,9090.0
+11,Bilecik,kira,konut,10000.1,tcmb_birim_kira,10000.0
 11,Bilecik,aidat,konut,0.0,sabit,0.0
 11,Bilecik,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 11,Bilecik,dogalgaz,enerji_su,1004.4422406725218,normatif_tufe,1000.0
@@ -472,7 +472,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 11,Bilecik,sosyal_kultur,diger,349.20298862633695,gorece_hbs_bsgp,350.0
 11,Bilecik,kisisel_bakim_cesitli,diger,782.5462622745631,gorece_hbs_bsgp,780.0
 11,Bilecik,egitim,diger,0.0,sabit_sifir,0.0
-12,Bingöl,kira,konut,8334.57537012588,tcmb_birim_kira,8330.0
+12,Bingöl,kira,konut,9168.03290713847,tcmb_birim_kira,9170.0
 12,Bingöl,aidat,konut,0.0,sabit,0.0
 12,Bingöl,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 12,Bingöl,dogalgaz,enerji_su,1058.5703361231456,normatif_tufe,1060.0
@@ -515,7 +515,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 12,Bingöl,sosyal_kultur,diger,351.69766435924424,gorece_hbs_bsgp,350.0
 12,Bingöl,kisisel_bakim_cesitli,diger,727.1928837932047,gorece_hbs_bsgp,730.0
 12,Bingöl,egitim,diger,0.0,sabit_sifir,0.0
-13,Bitlis,kira,konut,6250.0,tcmb_birim_kira,6250.0
+13,Bitlis,kira,konut,6875.000000000001,tcmb_birim_kira,6880.0
 13,Bitlis,aidat,konut,0.0,sabit,0.0
 13,Bitlis,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 13,Bitlis,dogalgaz,enerji_su,1172.4434713602182,normatif_tufe,1170.0
@@ -558,7 +558,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 13,Bitlis,sosyal_kultur,diger,328.0206109549202,gorece_hbs_bsgp,330.0
 13,Bitlis,kisisel_bakim_cesitli,diger,717.5949666003404,gorece_hbs_bsgp,720.0
 13,Bitlis,egitim,diger,0.0,sabit_sifir,0.0
-14,Bolu,kira,konut,11250.0,tcmb_birim_kira,11250.0
+14,Bolu,kira,konut,12375.000000000002,tcmb_birim_kira,12380.0
 14,Bolu,aidat,konut,0.0,sabit,0.0
 14,Bolu,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 14,Bolu,dogalgaz,enerji_su,1066.7109781038146,normatif_tufe,1070.0
@@ -601,7 +601,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 14,Bolu,sosyal_kultur,diger,361.19807773656424,gorece_hbs_bsgp,360.0
 14,Bolu,kisisel_bakim_cesitli,diger,764.5189338870468,gorece_hbs_bsgp,760.0
 14,Bolu,egitim,diger,0.0,sabit_sifir,0.0
-15,Burdur,kira,konut,8550.0,tcmb_birim_kira,8550.0
+15,Burdur,kira,konut,9405.0,tcmb_birim_kira,9410.0
 15,Burdur,aidat,konut,0.0,sabit,0.0
 15,Burdur,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 15,Burdur,dogalgaz,enerji_su,997.2269844781587,normatif_tufe,1000.0
@@ -644,7 +644,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 15,Burdur,sosyal_kultur,diger,346.57411654365944,gorece_hbs_bsgp,350.0
 15,Burdur,kisisel_bakim_cesitli,diger,720.1891968982585,gorece_hbs_bsgp,720.0
 15,Burdur,egitim,diger,0.0,sabit_sifir,0.0
-16,Bursa,kira,konut,11021.0,tcmb_birim_kira,11020.0
+16,Bursa,kira,konut,12123.1,tcmb_birim_kira,12120.0
 16,Bursa,aidat,konut,0.0,sabit,0.0
 16,Bursa,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 16,Bursa,dogalgaz,enerji_su,928.7978424736013,normatif_tufe,930.0
@@ -687,7 +687,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 16,Bursa,sosyal_kultur,diger,349.20298862633695,gorece_hbs_bsgp,350.0
 16,Bursa,kisisel_bakim_cesitli,diger,782.5462622745631,gorece_hbs_bsgp,780.0
 16,Bursa,egitim,diger,0.0,sabit_sifir,0.0
-17,Çanakkale,kira,konut,13333.5,tcmb_birim_kira,13330.0
+17,Çanakkale,kira,konut,14666.85,tcmb_birim_kira,14670.0
 17,Çanakkale,aidat,konut,0.0,sabit,0.0
 17,Çanakkale,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 17,Çanakkale,dogalgaz,enerji_su,891.473864661201,normatif_tufe,890.0
@@ -730,7 +730,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 17,Çanakkale,sosyal_kultur,diger,359.3158879077362,gorece_hbs_bsgp,360.0
 17,Çanakkale,kisisel_bakim_cesitli,diger,724.569257117973,gorece_hbs_bsgp,720.0
 17,Çanakkale,egitim,diger,0.0,sabit_sifir,0.0
-18,Çankırı,kira,konut,8215.0,tcmb_birim_kira,8220.0
+18,Çankırı,kira,konut,9036.5,tcmb_birim_kira,9040.0
 18,Çankırı,aidat,konut,0.0,sabit,0.0
 18,Çankırı,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 18,Çankırı,dogalgaz,enerji_su,1059.9778397196378,normatif_tufe,1060.0
@@ -773,7 +773,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 18,Çankırı,sosyal_kultur,diger,325.5741082706483,gorece_hbs_bsgp,330.0
 18,Çankırı,kisisel_bakim_cesitli,diger,724.7676826648393,gorece_hbs_bsgp,720.0
 18,Çankırı,egitim,diger,0.0,sabit_sifir,0.0
-19,Çorum,kira,konut,8196.5,tcmb_birim_kira,8200.0
+19,Çorum,kira,konut,9016.150000000001,tcmb_birim_kira,9020.0
 19,Çorum,aidat,konut,0.0,sabit,0.0
 19,Çorum,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 19,Çorum,dogalgaz,enerji_su,1066.5650746455985,normatif_tufe,1070.0
@@ -816,7 +816,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 19,Çorum,sosyal_kultur,diger,355.61000409485183,gorece_hbs_bsgp,360.0
 19,Çorum,kisisel_bakim_cesitli,diger,746.1535471604252,gorece_hbs_bsgp,750.0
 19,Çorum,egitim,diger,0.0,sabit_sifir,0.0
-20,Denizli,kira,konut,10966.5,tcmb_birim_kira,10970.0
+20,Denizli,kira,konut,12063.150000000001,tcmb_birim_kira,12060.0
 20,Denizli,aidat,konut,0.0,sabit,0.0
 20,Denizli,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 20,Denizli,dogalgaz,enerji_su,886.0254838136095,normatif_tufe,890.0
@@ -859,7 +859,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 20,Denizli,sosyal_kultur,diger,352.5510155065008,gorece_hbs_bsgp,350.0
 20,Denizli,kisisel_bakim_cesitli,diger,781.7011164267994,gorece_hbs_bsgp,780.0
 20,Denizli,egitim,diger,0.0,sabit_sifir,0.0
-21,Diyarbakır,kira,konut,9815.0,tcmb_birim_kira,9820.0
+21,Diyarbakır,kira,konut,10796.5,tcmb_birim_kira,10800.0
 21,Diyarbakır,aidat,konut,0.0,sabit,0.0
 21,Diyarbakır,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 21,Diyarbakır,dogalgaz,enerji_su,973.6856029057839,normatif_tufe,970.0
@@ -902,7 +902,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 21,Diyarbakır,sosyal_kultur,diger,332.64178269187806,gorece_hbs_bsgp,330.0
 21,Diyarbakır,kisisel_bakim_cesitli,diger,694.4012248999729,gorece_hbs_bsgp,690.0
 21,Diyarbakır,egitim,diger,0.0,sabit_sifir,0.0
-22,Edirne,kira,konut,11728.0,tcmb_birim_kira,11730.0
+22,Edirne,kira,konut,12900.800000000001,tcmb_birim_kira,12900.0
 22,Edirne,aidat,konut,0.0,sabit,0.0
 22,Edirne,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 22,Edirne,dogalgaz,enerji_su,963.6590056832829,normatif_tufe,960.0
@@ -945,7 +945,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 22,Edirne,sosyal_kultur,diger,354.59492914146205,gorece_hbs_bsgp,350.0
 22,Edirne,kisisel_bakim_cesitli,diger,734.3876471406887,gorece_hbs_bsgp,730.0
 22,Edirne,egitim,diger,0.0,sabit_sifir,0.0
-23,Elazığ,kira,konut,7175.0,tcmb_birim_kira,7180.0
+23,Elazığ,kira,konut,7892.500000000001,tcmb_birim_kira,7890.0
 23,Elazığ,aidat,konut,0.0,sabit,0.0
 23,Elazığ,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 23,Elazığ,dogalgaz,enerji_su,1024.7829951499803,normatif_tufe,1020.0
@@ -988,7 +988,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 23,Elazığ,sosyal_kultur,diger,351.69766435924424,gorece_hbs_bsgp,350.0
 23,Elazığ,kisisel_bakim_cesitli,diger,727.1928837932047,gorece_hbs_bsgp,730.0
 23,Elazığ,egitim,diger,0.0,sabit_sifir,0.0
-24,Erzincan,kira,konut,8650.0,tcmb_birim_kira,8650.0
+24,Erzincan,kira,konut,9515.0,tcmb_birim_kira,9520.0
 24,Erzincan,aidat,konut,0.0,sabit,0.0
 24,Erzincan,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 24,Erzincan,dogalgaz,enerji_su,1080.1979319474112,normatif_tufe,1080.0
@@ -1031,7 +1031,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 24,Erzincan,sosyal_kultur,diger,338.1197465081379,gorece_hbs_bsgp,340.0
 24,Erzincan,kisisel_bakim_cesitli,diger,722.6511434982658,gorece_hbs_bsgp,720.0
 24,Erzincan,egitim,diger,0.0,sabit_sifir,0.0
-25,Erzurum,kira,konut,7550.0,tcmb_birim_kira,7550.0
+25,Erzurum,kira,konut,8305.0,tcmb_birim_kira,8310.0
 25,Erzurum,aidat,konut,0.0,sabit,0.0
 25,Erzurum,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 25,Erzurum,dogalgaz,enerji_su,1249.1648204271296,normatif_tufe,1250.0
@@ -1074,7 +1074,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 25,Erzurum,sosyal_kultur,diger,338.1197465081379,gorece_hbs_bsgp,340.0
 25,Erzurum,kisisel_bakim_cesitli,diger,722.6511434982658,gorece_hbs_bsgp,720.0
 25,Erzurum,egitim,diger,0.0,sabit_sifir,0.0
-26,Eskişehir,kira,konut,11007.0,tcmb_birim_kira,11010.0
+26,Eskişehir,kira,konut,12107.7,tcmb_birim_kira,12110.0
 26,Eskişehir,aidat,konut,0.0,sabit,0.0
 26,Eskişehir,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 26,Eskişehir,dogalgaz,enerji_su,1041.1927949431854,normatif_tufe,1040.0
@@ -1117,7 +1117,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 26,Eskişehir,sosyal_kultur,diger,349.20298862633695,gorece_hbs_bsgp,350.0
 26,Eskişehir,kisisel_bakim_cesitli,diger,782.5462622745631,gorece_hbs_bsgp,780.0
 26,Eskişehir,egitim,diger,0.0,sabit_sifir,0.0
-27,Gaziantep,kira,konut,9043.5,tcmb_birim_kira,9040.0
+27,Gaziantep,kira,konut,9947.85,tcmb_birim_kira,9950.0
 27,Gaziantep,aidat,konut,0.0,sabit,0.0
 27,Gaziantep,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 27,Gaziantep,dogalgaz,enerji_su,941.4376629322147,normatif_tufe,940.0
@@ -1160,7 +1160,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 27,Gaziantep,sosyal_kultur,diger,325.5809901347391,gorece_hbs_bsgp,330.0
 27,Gaziantep,kisisel_bakim_cesitli,diger,715.19181275496,gorece_hbs_bsgp,720.0
 27,Gaziantep,egitim,diger,0.0,sabit_sifir,0.0
-28,Giresun,kira,konut,8350.0,tcmb_birim_kira,8350.0
+28,Giresun,kira,konut,9185.0,tcmb_birim_kira,9190.0
 28,Giresun,aidat,konut,0.0,sabit,0.0
 28,Giresun,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 28,Giresun,dogalgaz,enerji_su,894.6667459265024,normatif_tufe,890.0
@@ -1203,7 +1203,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 28,Giresun,sosyal_kultur,diger,354.98719539463644,gorece_hbs_bsgp,350.0
 28,Giresun,kisisel_bakim_cesitli,diger,768.9063432010897,gorece_hbs_bsgp,770.0
 28,Giresun,egitim,diger,0.0,sabit_sifir,0.0
-29,Gümüşhane,kira,konut,8226.548906072298,tcmb_birim_kira,8230.0
+29,Gümüşhane,kira,konut,9049.203796679529,tcmb_birim_kira,9050.0
 29,Gümüşhane,aidat,konut,0.0,sabit,0.0
 29,Gümüşhane,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 29,Gümüşhane,dogalgaz,enerji_su,1097.199490693801,normatif_tufe,1100.0
@@ -1246,7 +1246,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 29,Gümüşhane,sosyal_kultur,diger,354.98719539463644,gorece_hbs_bsgp,350.0
 29,Gümüşhane,kisisel_bakim_cesitli,diger,768.9063432010897,gorece_hbs_bsgp,770.0
 29,Gümüşhane,egitim,diger,0.0,sabit_sifir,0.0
-30,Hakkari,kira,konut,6225.654901147732,tcmb_birim_kira,6230.0
+30,Hakkari,kira,konut,6848.2203912625055,tcmb_birim_kira,6850.0
 30,Hakkari,aidat,konut,0.0,sabit,0.0
 30,Hakkari,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 30,Hakkari,dogalgaz,enerji_su,1110.824103048606,normatif_tufe,1110.0
@@ -1289,7 +1289,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 30,Hakkari,sosyal_kultur,diger,328.0206109549202,gorece_hbs_bsgp,330.0
 30,Hakkari,kisisel_bakim_cesitli,diger,717.5949666003404,gorece_hbs_bsgp,720.0
 30,Hakkari,egitim,diger,0.0,sabit_sifir,0.0
-31,Hatay,kira,konut,8056.999999999999,tcmb_birim_kira,8060.0
+31,Hatay,kira,konut,8862.699999999999,tcmb_birim_kira,8860.0
 31,Hatay,aidat,konut,0.0,sabit,0.0
 31,Hatay,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 31,Hatay,dogalgaz,enerji_su,810.9565665785914,normatif_tufe,810.0
@@ -1332,7 +1332,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 31,Hatay,sosyal_kultur,diger,321.3073525343656,gorece_hbs_bsgp,320.0
 31,Hatay,kisisel_bakim_cesitli,diger,741.7440905633972,gorece_hbs_bsgp,740.0
 31,Hatay,egitim,diger,0.0,sabit_sifir,0.0
-32,Isparta,kira,konut,9200.0,tcmb_birim_kira,9200.0
+32,Isparta,kira,konut,10120.0,tcmb_birim_kira,10120.0
 32,Isparta,aidat,konut,0.0,sabit,0.0
 32,Isparta,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 32,Isparta,dogalgaz,enerji_su,1016.3740479061692,normatif_tufe,1020.0
@@ -1375,7 +1375,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 32,Isparta,sosyal_kultur,diger,346.57411654365944,gorece_hbs_bsgp,350.0
 32,Isparta,kisisel_bakim_cesitli,diger,720.1891968982585,gorece_hbs_bsgp,720.0
 32,Isparta,egitim,diger,0.0,sabit_sifir,0.0
-33,Mersin,kira,konut,10126.5,tcmb_birim_kira,10130.0
+33,Mersin,kira,konut,11139.150000000001,tcmb_birim_kira,11140.0
 33,Mersin,aidat,konut,0.0,sabit,0.0
 33,Mersin,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 33,Mersin,dogalgaz,enerji_su,697.3230762256703,normatif_tufe,700.0
@@ -1418,7 +1418,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 33,Mersin,sosyal_kultur,diger,346.3435740966184,gorece_hbs_bsgp,350.0
 33,Mersin,kisisel_bakim_cesitli,diger,725.3188647394677,gorece_hbs_bsgp,730.0
 33,Mersin,egitim,diger,0.0,sabit_sifir,0.0
-34,İstanbul,kira,konut,23761.5,tcmb_birim_kira,23760.0
+34,İstanbul,kira,konut,26137.65,tcmb_birim_kira,26140.0
 34,İstanbul,aidat,konut,0.0,sabit,0.0
 34,İstanbul,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 34,İstanbul,dogalgaz,enerji_su,894.955712645075,normatif_tufe,890.0
@@ -1461,7 +1461,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 34,İstanbul,sosyal_kultur,diger,357.90166483708117,gorece_hbs_bsgp,360.0
 34,İstanbul,kisisel_bakim_cesitli,diger,800.7279216429754,gorece_hbs_bsgp,800.0
 34,İstanbul,egitim,diger,0.0,sabit_sifir,0.0
-35,İzmir,kira,konut,14779.0,tcmb_birim_kira,14780.0
+35,İzmir,kira,konut,16256.900000000001,tcmb_birim_kira,16260.0
 35,İzmir,aidat,konut,0.0,sabit,0.0
 35,İzmir,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 35,İzmir,dogalgaz,enerji_su,799.5539056130231,normatif_tufe,800.0
@@ -1504,7 +1504,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 35,İzmir,sosyal_kultur,diger,357.2444468164118,gorece_hbs_bsgp,360.0
 35,İzmir,kisisel_bakim_cesitli,diger,757.8680035198629,gorece_hbs_bsgp,760.0
 35,İzmir,egitim,diger,0.0,sabit_sifir,0.0
-36,Kars,kira,konut,7143.000000000001,tcmb_birim_kira,7140.0
+36,Kars,kira,konut,7857.300000000002,tcmb_birim_kira,7860.0
 36,Kars,aidat,konut,0.0,sabit,0.0
 36,Kars,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 36,Kars,dogalgaz,enerji_su,1242.449423072992,normatif_tufe,1240.0
@@ -1547,7 +1547,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 36,Kars,sosyal_kultur,diger,339.21740383061706,gorece_hbs_bsgp,340.0
 36,Kars,kisisel_bakim_cesitli,diger,685.0017332539749,gorece_hbs_bsgp,690.0
 36,Kars,egitim,diger,0.0,sabit_sifir,0.0
-37,Kastamonu,kira,konut,8650.0,tcmb_birim_kira,8650.0
+37,Kastamonu,kira,konut,9515.0,tcmb_birim_kira,9520.0
 37,Kastamonu,aidat,konut,0.0,sabit,0.0
 37,Kastamonu,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 37,Kastamonu,dogalgaz,enerji_su,1098.8304451372026,normatif_tufe,1100.0
@@ -1590,7 +1590,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 37,Kastamonu,sosyal_kultur,diger,325.5741082706483,gorece_hbs_bsgp,330.0
 37,Kastamonu,kisisel_bakim_cesitli,diger,724.7676826648393,gorece_hbs_bsgp,720.0
 37,Kastamonu,egitim,diger,0.0,sabit_sifir,0.0
-38,Kayseri,kira,konut,7559.5,tcmb_birim_kira,7560.0
+38,Kayseri,kira,konut,8315.45,tcmb_birim_kira,8320.0
 38,Kayseri,aidat,konut,0.0,sabit,0.0
 38,Kayseri,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 38,Kayseri,dogalgaz,enerji_su,1079.7839191837254,normatif_tufe,1080.0
@@ -1633,7 +1633,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 38,Kayseri,sosyal_kultur,diger,342.50005300191856,gorece_hbs_bsgp,340.0
 38,Kayseri,kisisel_bakim_cesitli,diger,719.7849967101976,gorece_hbs_bsgp,720.0
 38,Kayseri,egitim,diger,0.0,sabit_sifir,0.0
-39,Kırklareli,kira,konut,11592.5,tcmb_birim_kira,11590.0
+39,Kırklareli,kira,konut,12751.750000000002,tcmb_birim_kira,12750.0
 39,Kırklareli,aidat,konut,0.0,sabit,0.0
 39,Kırklareli,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 39,Kırklareli,dogalgaz,enerji_su,978.7969495777232,normatif_tufe,980.0
@@ -1676,7 +1676,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 39,Kırklareli,sosyal_kultur,diger,354.59492914146205,gorece_hbs_bsgp,350.0
 39,Kırklareli,kisisel_bakim_cesitli,diger,734.3876471406887,gorece_hbs_bsgp,730.0
 39,Kırklareli,egitim,diger,0.0,sabit_sifir,0.0
-40,Kırşehir,kira,konut,6711.0,tcmb_birim_kira,6710.0
+40,Kırşehir,kira,konut,7382.1,tcmb_birim_kira,7380.0
 40,Kırşehir,aidat,konut,0.0,sabit,0.0
 40,Kırşehir,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 40,Kırşehir,dogalgaz,enerji_su,1058.0135996201363,normatif_tufe,1060.0
@@ -1719,7 +1719,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 40,Kırşehir,sosyal_kultur,diger,346.1508819020766,gorece_hbs_bsgp,350.0
 40,Kırşehir,kisisel_bakim_cesitli,diger,717.5802684116835,gorece_hbs_bsgp,720.0
 40,Kırşehir,egitim,diger,0.0,sabit_sifir,0.0
-41,Kocaeli,kira,konut,12620.0,tcmb_birim_kira,12620.0
+41,Kocaeli,kira,konut,13882.000000000002,tcmb_birim_kira,13880.0
 41,Kocaeli,aidat,konut,0.0,sabit,0.0
 41,Kocaeli,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 41,Kocaeli,dogalgaz,enerji_su,889.5747398182103,normatif_tufe,890.0
@@ -1762,7 +1762,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 41,Kocaeli,sosyal_kultur,diger,361.19807773656424,gorece_hbs_bsgp,360.0
 41,Kocaeli,kisisel_bakim_cesitli,diger,764.5189338870468,gorece_hbs_bsgp,760.0
 41,Kocaeli,egitim,diger,0.0,sabit_sifir,0.0
-42,Konya,kira,konut,9544.5,tcmb_birim_kira,9540.0
+42,Konya,kira,konut,10498.95,tcmb_birim_kira,10500.0
 42,Konya,aidat,konut,0.0,sabit,0.0
 42,Konya,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 42,Konya,dogalgaz,enerji_su,1057.344657825572,normatif_tufe,1060.0
@@ -1805,7 +1805,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 42,Konya,sosyal_kultur,diger,350.1561268029098,gorece_hbs_bsgp,350.0
 42,Konya,kisisel_bakim_cesitli,diger,724.3561333824499,gorece_hbs_bsgp,720.0
 42,Konya,egitim,diger,0.0,sabit_sifir,0.0
-43,Kütahya,kira,konut,8333.5,tcmb_birim_kira,8330.0
+43,Kütahya,kira,konut,9166.85,tcmb_birim_kira,9170.0
 43,Kütahya,aidat,konut,0.0,sabit,0.0
 43,Kütahya,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 43,Kütahya,dogalgaz,enerji_su,1060.150405855235,normatif_tufe,1060.0
@@ -1848,7 +1848,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 43,Kütahya,sosyal_kultur,diger,335.0229076672875,gorece_hbs_bsgp,340.0
 43,Kütahya,kisisel_bakim_cesitli,diger,742.6847746374298,gorece_hbs_bsgp,740.0
 43,Kütahya,egitim,diger,0.0,sabit_sifir,0.0
-44,Malatya,kira,konut,6925.0,tcmb_birim_kira,6930.0
+44,Malatya,kira,konut,7617.500000000001,tcmb_birim_kira,7620.0
 44,Malatya,aidat,konut,0.0,sabit,0.0
 44,Malatya,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 44,Malatya,dogalgaz,enerji_su,1007.5998231386656,normatif_tufe,1010.0
@@ -1891,7 +1891,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 44,Malatya,sosyal_kultur,diger,351.69766435924424,gorece_hbs_bsgp,350.0
 44,Malatya,kisisel_bakim_cesitli,diger,727.1928837932047,gorece_hbs_bsgp,730.0
 44,Malatya,egitim,diger,0.0,sabit_sifir,0.0
-45,Manisa,kira,konut,10895.0,tcmb_birim_kira,10900.0
+45,Manisa,kira,konut,11984.500000000002,tcmb_birim_kira,11980.0
 45,Manisa,aidat,konut,0.0,sabit,0.0
 45,Manisa,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 45,Manisa,dogalgaz,enerji_su,882.4058961984346,normatif_tufe,880.0
@@ -1934,7 +1934,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 45,Manisa,sosyal_kultur,diger,335.0229076672875,gorece_hbs_bsgp,340.0
 45,Manisa,kisisel_bakim_cesitli,diger,742.6847746374298,gorece_hbs_bsgp,740.0
 45,Manisa,egitim,diger,0.0,sabit_sifir,0.0
-46,Kahramanmaraş,kira,konut,7576.000000000001,tcmb_birim_kira,7580.0
+46,Kahramanmaraş,kira,konut,8333.600000000002,tcmb_birim_kira,8330.0
 46,Kahramanmaraş,aidat,konut,0.0,sabit,0.0
 46,Kahramanmaraş,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 46,Kahramanmaraş,dogalgaz,enerji_su,893.1098645022544,normatif_tufe,890.0
@@ -1977,7 +1977,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 46,Kahramanmaraş,sosyal_kultur,diger,321.3073525343656,gorece_hbs_bsgp,320.0
 46,Kahramanmaraş,kisisel_bakim_cesitli,diger,741.7440905633972,gorece_hbs_bsgp,740.0
 46,Kahramanmaraş,egitim,diger,0.0,sabit_sifir,0.0
-47,Mardin,kira,konut,5775.0,tcmb_birim_kira,5780.0
+47,Mardin,kira,konut,6352.500000000001,tcmb_birim_kira,6350.0
 47,Mardin,aidat,konut,0.0,sabit,0.0
 47,Mardin,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 47,Mardin,dogalgaz,enerji_su,942.5138161974883,normatif_tufe,940.0
@@ -2020,7 +2020,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 47,Mardin,sosyal_kultur,diger,322.0746803804874,gorece_hbs_bsgp,320.0
 47,Mardin,kisisel_bakim_cesitli,diger,678.4022465470897,gorece_hbs_bsgp,680.0
 47,Mardin,egitim,diger,0.0,sabit_sifir,0.0
-48,Muğla,kira,konut,19168.0,tcmb_birim_kira,19170.0
+48,Muğla,kira,konut,21084.800000000003,tcmb_birim_kira,21080.0
 48,Muğla,aidat,konut,0.0,sabit,0.0
 48,Muğla,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 48,Muğla,dogalgaz,enerji_su,945.0725169398047,normatif_tufe,950.0
@@ -2063,7 +2063,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 48,Muğla,sosyal_kultur,diger,352.5510155065008,gorece_hbs_bsgp,350.0
 48,Muğla,kisisel_bakim_cesitli,diger,781.7011164267994,gorece_hbs_bsgp,780.0
 48,Muğla,egitim,diger,0.0,sabit_sifir,0.0
-49,Muş,kira,konut,5961.5,tcmb_birim_kira,5960.0
+49,Muş,kira,konut,6557.650000000001,tcmb_birim_kira,6560.0
 49,Muş,aidat,konut,0.0,sabit,0.0
 49,Muş,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 49,Muş,dogalgaz,enerji_su,1126.2748796196138,normatif_tufe,1130.0
@@ -2106,7 +2106,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 49,Muş,sosyal_kultur,diger,328.0206109549202,gorece_hbs_bsgp,330.0
 49,Muş,kisisel_bakim_cesitli,diger,717.5949666003404,gorece_hbs_bsgp,720.0
 49,Muş,egitim,diger,0.0,sabit_sifir,0.0
-50,Nevşehir,kira,konut,8400.0,tcmb_birim_kira,8400.0
+50,Nevşehir,kira,konut,9240.0,tcmb_birim_kira,9240.0
 50,Nevşehir,aidat,konut,0.0,sabit,0.0
 50,Nevşehir,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 50,Nevşehir,dogalgaz,enerji_su,1069.5352299418628,normatif_tufe,1070.0
@@ -2149,7 +2149,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 50,Nevşehir,sosyal_kultur,diger,346.1508819020766,gorece_hbs_bsgp,350.0
 50,Nevşehir,kisisel_bakim_cesitli,diger,717.5802684116835,gorece_hbs_bsgp,720.0
 50,Nevşehir,egitim,diger,0.0,sabit_sifir,0.0
-51,Niğde,kira,konut,7906.999999999999,tcmb_birim_kira,7910.0
+51,Niğde,kira,konut,8697.699999999999,tcmb_birim_kira,8700.0
 51,Niğde,aidat,konut,0.0,sabit,0.0
 51,Niğde,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 51,Niğde,dogalgaz,enerji_su,1057.9145562618405,normatif_tufe,1060.0
@@ -2192,7 +2192,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 51,Niğde,sosyal_kultur,diger,346.1508819020766,gorece_hbs_bsgp,350.0
 51,Niğde,kisisel_bakim_cesitli,diger,717.5802684116835,gorece_hbs_bsgp,720.0
 51,Niğde,egitim,diger,0.0,sabit_sifir,0.0
-52,Ordu,kira,konut,9832.5,tcmb_birim_kira,9830.0
+52,Ordu,kira,konut,10815.75,tcmb_birim_kira,10820.0
 52,Ordu,aidat,konut,0.0,sabit,0.0
 52,Ordu,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 52,Ordu,dogalgaz,enerji_su,906.8337368119239,normatif_tufe,910.0
@@ -2235,7 +2235,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 52,Ordu,sosyal_kultur,diger,354.98719539463644,gorece_hbs_bsgp,350.0
 52,Ordu,kisisel_bakim_cesitli,diger,768.9063432010897,gorece_hbs_bsgp,770.0
 52,Ordu,egitim,diger,0.0,sabit_sifir,0.0
-53,Rize,kira,konut,10000.0,tcmb_birim_kira,10000.0
+53,Rize,kira,konut,11000.0,tcmb_birim_kira,11000.0
 53,Rize,aidat,konut,0.0,sabit,0.0
 53,Rize,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 53,Rize,dogalgaz,enerji_su,918.82507294871,normatif_tufe,920.0
@@ -2278,7 +2278,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 53,Rize,sosyal_kultur,diger,354.98719539463644,gorece_hbs_bsgp,350.0
 53,Rize,kisisel_bakim_cesitli,diger,768.9063432010897,gorece_hbs_bsgp,770.0
 53,Rize,egitim,diger,0.0,sabit_sifir,0.0
-54,Sakarya,kira,konut,11050.0,tcmb_birim_kira,11050.0
+54,Sakarya,kira,konut,12155.000000000002,tcmb_birim_kira,12160.0
 54,Sakarya,aidat,konut,0.0,sabit,0.0
 54,Sakarya,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 54,Sakarya,dogalgaz,enerji_su,900.8862648558687,normatif_tufe,900.0
@@ -2321,7 +2321,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 54,Sakarya,sosyal_kultur,diger,361.19807773656424,gorece_hbs_bsgp,360.0
 54,Sakarya,kisisel_bakim_cesitli,diger,764.5189338870468,gorece_hbs_bsgp,760.0
 54,Sakarya,egitim,diger,0.0,sabit_sifir,0.0
-55,Samsun,kira,konut,9929.5,tcmb_birim_kira,9930.0
+55,Samsun,kira,konut,10922.45,tcmb_birim_kira,10920.0
 55,Samsun,aidat,konut,0.0,sabit,0.0
 55,Samsun,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 55,Samsun,dogalgaz,enerji_su,902.2885524020306,normatif_tufe,900.0
@@ -2364,7 +2364,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 55,Samsun,sosyal_kultur,diger,355.61000409485183,gorece_hbs_bsgp,360.0
 55,Samsun,kisisel_bakim_cesitli,diger,746.1535471604252,gorece_hbs_bsgp,750.0
 55,Samsun,egitim,diger,0.0,sabit_sifir,0.0
-56,Siirt,kira,konut,6944.499999999999,tcmb_birim_kira,6940.0
+56,Siirt,kira,konut,7638.95,tcmb_birim_kira,7640.0
 56,Siirt,aidat,konut,0.0,sabit,0.0
 56,Siirt,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 56,Siirt,dogalgaz,enerji_su,946.7114033058956,normatif_tufe,950.0
@@ -2407,7 +2407,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 56,Siirt,sosyal_kultur,diger,322.0746803804874,gorece_hbs_bsgp,320.0
 56,Siirt,kisisel_bakim_cesitli,diger,678.4022465470897,gorece_hbs_bsgp,680.0
 56,Siirt,egitim,diger,0.0,sabit_sifir,0.0
-57,Sinop,kira,konut,10150.0,tcmb_birim_kira,10150.0
+57,Sinop,kira,konut,11165.0,tcmb_birim_kira,11170.0
 57,Sinop,aidat,konut,0.0,sabit,0.0
 57,Sinop,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 57,Sinop,dogalgaz,enerji_su,910.356304080058,normatif_tufe,910.0
@@ -2450,7 +2450,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 57,Sinop,sosyal_kultur,diger,325.5741082706483,gorece_hbs_bsgp,330.0
 57,Sinop,kisisel_bakim_cesitli,diger,724.7676826648393,gorece_hbs_bsgp,720.0
 57,Sinop,egitim,diger,0.0,sabit_sifir,0.0
-58,Sivas,kira,konut,7812.5,tcmb_birim_kira,7810.0
+58,Sivas,kira,konut,8593.75,tcmb_birim_kira,8590.0
 58,Sivas,aidat,konut,0.0,sabit,0.0
 58,Sivas,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 58,Sivas,dogalgaz,enerji_su,1115.9678857273398,normatif_tufe,1120.0
@@ -2493,7 +2493,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 58,Sivas,sosyal_kultur,diger,342.50005300191856,gorece_hbs_bsgp,340.0
 58,Sivas,kisisel_bakim_cesitli,diger,719.7849967101976,gorece_hbs_bsgp,720.0
 58,Sivas,egitim,diger,0.0,sabit_sifir,0.0
-59,Tekirdağ,kira,konut,11756.0,tcmb_birim_kira,11760.0
+59,Tekirdağ,kira,konut,12931.6,tcmb_birim_kira,12930.0
 59,Tekirdağ,aidat,konut,0.0,sabit,0.0
 59,Tekirdağ,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 59,Tekirdağ,dogalgaz,enerji_su,935.4111608546011,normatif_tufe,940.0
@@ -2536,7 +2536,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 59,Tekirdağ,sosyal_kultur,diger,354.59492914146205,gorece_hbs_bsgp,350.0
 59,Tekirdağ,kisisel_bakim_cesitli,diger,734.3876471406887,gorece_hbs_bsgp,730.0
 59,Tekirdağ,egitim,diger,0.0,sabit_sifir,0.0
-60,Tokat,kira,konut,8850.0,tcmb_birim_kira,8850.0
+60,Tokat,kira,konut,9735.0,tcmb_birim_kira,9740.0
 60,Tokat,aidat,konut,0.0,sabit,0.0
 60,Tokat,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 60,Tokat,dogalgaz,enerji_su,1007.8481645500682,normatif_tufe,1010.0
@@ -2579,7 +2579,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 60,Tokat,sosyal_kultur,diger,355.61000409485183,gorece_hbs_bsgp,360.0
 60,Tokat,kisisel_bakim_cesitli,diger,746.1535471604252,gorece_hbs_bsgp,750.0
 60,Tokat,egitim,diger,0.0,sabit_sifir,0.0
-61,Trabzon,kira,konut,8849.5,tcmb_birim_kira,8850.0
+61,Trabzon,kira,konut,9734.45,tcmb_birim_kira,9730.0
 61,Trabzon,aidat,konut,0.0,sabit,0.0
 61,Trabzon,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 61,Trabzon,dogalgaz,enerji_su,885.7297728521438,normatif_tufe,890.0
@@ -2622,7 +2622,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 61,Trabzon,sosyal_kultur,diger,354.98719539463644,gorece_hbs_bsgp,350.0
 61,Trabzon,kisisel_bakim_cesitli,diger,768.9063432010897,gorece_hbs_bsgp,770.0
 61,Trabzon,egitim,diger,0.0,sabit_sifir,0.0
-62,Tunceli,kira,konut,9811.31653614748,tcmb_birim_kira,9810.0
+62,Tunceli,kira,konut,10792.44818976223,tcmb_birim_kira,10790.0
 62,Tunceli,aidat,konut,0.0,sabit,0.0
 62,Tunceli,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 62,Tunceli,dogalgaz,enerji_su,1045.991250751679,normatif_tufe,1050.0
@@ -2665,7 +2665,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 62,Tunceli,sosyal_kultur,diger,351.69766435924424,gorece_hbs_bsgp,350.0
 62,Tunceli,kisisel_bakim_cesitli,diger,727.1928837932047,gorece_hbs_bsgp,730.0
 62,Tunceli,egitim,diger,0.0,sabit_sifir,0.0
-63,Şanlıurfa,kira,konut,7877.0,tcmb_birim_kira,7880.0
+63,Şanlıurfa,kira,konut,8664.7,tcmb_birim_kira,8660.0
 63,Şanlıurfa,aidat,konut,0.0,sabit,0.0
 63,Şanlıurfa,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 63,Şanlıurfa,dogalgaz,enerji_su,859.9716935315881,normatif_tufe,860.0
@@ -2708,7 +2708,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 63,Şanlıurfa,sosyal_kultur,diger,332.64178269187806,gorece_hbs_bsgp,330.0
 63,Şanlıurfa,kisisel_bakim_cesitli,diger,694.4012248999729,gorece_hbs_bsgp,690.0
 63,Şanlıurfa,egitim,diger,0.0,sabit_sifir,0.0
-64,Uşak,kira,konut,7900.0,tcmb_birim_kira,7900.0
+64,Uşak,kira,konut,8690.0,tcmb_birim_kira,8690.0
 64,Uşak,aidat,konut,0.0,sabit,0.0
 64,Uşak,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 64,Uşak,dogalgaz,enerji_su,1015.6289770547287,normatif_tufe,1020.0
@@ -2751,7 +2751,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 64,Uşak,sosyal_kultur,diger,335.0229076672875,gorece_hbs_bsgp,340.0
 64,Uşak,kisisel_bakim_cesitli,diger,742.6847746374298,gorece_hbs_bsgp,740.0
 64,Uşak,egitim,diger,0.0,sabit_sifir,0.0
-65,Van,kira,konut,8837.0,tcmb_birim_kira,8840.0
+65,Van,kira,konut,9720.7,tcmb_birim_kira,9720.0
 65,Van,aidat,konut,0.0,sabit,0.0
 65,Van,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 65,Van,dogalgaz,enerji_su,1114.6344054421756,normatif_tufe,1110.0
@@ -2794,7 +2794,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 65,Van,sosyal_kultur,diger,328.0206109549202,gorece_hbs_bsgp,330.0
 65,Van,kisisel_bakim_cesitli,diger,717.5949666003404,gorece_hbs_bsgp,720.0
 65,Van,egitim,diger,0.0,sabit_sifir,0.0
-66,Yozgat,kira,konut,6650.0,tcmb_birim_kira,6650.0
+66,Yozgat,kira,konut,7315.000000000001,tcmb_birim_kira,7320.0
 66,Yozgat,aidat,konut,0.0,sabit,0.0
 66,Yozgat,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 66,Yozgat,dogalgaz,enerji_su,1116.4739127845264,normatif_tufe,1120.0
@@ -2837,7 +2837,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 66,Yozgat,sosyal_kultur,diger,342.50005300191856,gorece_hbs_bsgp,340.0
 66,Yozgat,kisisel_bakim_cesitli,diger,719.7849967101976,gorece_hbs_bsgp,720.0
 66,Yozgat,egitim,diger,0.0,sabit_sifir,0.0
-67,Zonguldak,kira,konut,10750.0,tcmb_birim_kira,10750.0
+67,Zonguldak,kira,konut,11825.000000000002,tcmb_birim_kira,11830.0
 67,Zonguldak,aidat,konut,0.0,sabit,0.0
 67,Zonguldak,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 67,Zonguldak,dogalgaz,enerji_su,938.5973683367216,normatif_tufe,940.0
@@ -2880,7 +2880,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 67,Zonguldak,sosyal_kultur,diger,346.2988419800283,gorece_hbs_bsgp,350.0
 67,Zonguldak,kisisel_bakim_cesitli,diger,730.757194542469,gorece_hbs_bsgp,730.0
 67,Zonguldak,egitim,diger,0.0,sabit_sifir,0.0
-68,Aksaray,kira,konut,7538.0,tcmb_birim_kira,7540.0
+68,Aksaray,kira,konut,8291.800000000001,tcmb_birim_kira,8290.0
 68,Aksaray,aidat,konut,0.0,sabit,0.0
 68,Aksaray,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 68,Aksaray,dogalgaz,enerji_su,1025.4204279249298,normatif_tufe,1030.0
@@ -2923,7 +2923,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 68,Aksaray,sosyal_kultur,diger,346.1508819020766,gorece_hbs_bsgp,350.0
 68,Aksaray,kisisel_bakim_cesitli,diger,717.5802684116835,gorece_hbs_bsgp,720.0
 68,Aksaray,egitim,diger,0.0,sabit_sifir,0.0
-69,Bayburt,kira,konut,8042.490229440693,tcmb_birim_kira,8040.0
+69,Bayburt,kira,konut,8846.739252384763,tcmb_birim_kira,8850.0
 69,Bayburt,aidat,konut,0.0,sabit,0.0
 69,Bayburt,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 69,Bayburt,dogalgaz,enerji_su,1178.036745769885,normatif_tufe,1180.0
@@ -2966,7 +2966,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 69,Bayburt,sosyal_kultur,diger,338.1197465081379,gorece_hbs_bsgp,340.0
 69,Bayburt,kisisel_bakim_cesitli,diger,722.6511434982658,gorece_hbs_bsgp,720.0
 69,Bayburt,egitim,diger,0.0,sabit_sifir,0.0
-70,Karaman,kira,konut,7819.0,tcmb_birim_kira,7820.0
+70,Karaman,kira,konut,8600.900000000001,tcmb_birim_kira,8600.0
 70,Karaman,aidat,konut,0.0,sabit,0.0
 70,Karaman,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 70,Karaman,dogalgaz,enerji_su,1029.1871205924174,normatif_tufe,1030.0
@@ -3009,7 +3009,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 70,Karaman,sosyal_kultur,diger,350.1561268029098,gorece_hbs_bsgp,350.0
 70,Karaman,kisisel_bakim_cesitli,diger,724.3561333824499,gorece_hbs_bsgp,720.0
 70,Karaman,egitim,diger,0.0,sabit_sifir,0.0
-71,Kırıkkale,kira,konut,7812.5,tcmb_birim_kira,7810.0
+71,Kırıkkale,kira,konut,8593.75,tcmb_birim_kira,8590.0
 71,Kırıkkale,aidat,konut,0.0,sabit,0.0
 71,Kırıkkale,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 71,Kırıkkale,dogalgaz,enerji_su,1023.0788379327565,normatif_tufe,1020.0
@@ -3052,7 +3052,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 71,Kırıkkale,sosyal_kultur,diger,346.1508819020766,gorece_hbs_bsgp,350.0
 71,Kırıkkale,kisisel_bakim_cesitli,diger,717.5802684116835,gorece_hbs_bsgp,720.0
 71,Kırıkkale,egitim,diger,0.0,sabit_sifir,0.0
-72,Batman,kira,konut,7750.0,tcmb_birim_kira,7750.0
+72,Batman,kira,konut,8525.0,tcmb_birim_kira,8530.0
 72,Batman,aidat,konut,0.0,sabit,0.0
 72,Batman,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 72,Batman,dogalgaz,enerji_su,964.6342348289995,normatif_tufe,960.0
@@ -3095,7 +3095,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 72,Batman,sosyal_kultur,diger,322.0746803804874,gorece_hbs_bsgp,320.0
 72,Batman,kisisel_bakim_cesitli,diger,678.4022465470897,gorece_hbs_bsgp,680.0
 72,Batman,egitim,diger,0.0,sabit_sifir,0.0
-73,Şırnak,kira,konut,6904.839053270863,tcmb_birim_kira,6900.0
+73,Şırnak,kira,konut,7595.32295859795,tcmb_birim_kira,7600.0
 73,Şırnak,aidat,konut,0.0,sabit,0.0
 73,Şırnak,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 73,Şırnak,dogalgaz,enerji_su,973.223353918696,normatif_tufe,970.0
@@ -3138,7 +3138,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 73,Şırnak,sosyal_kultur,diger,322.0746803804874,gorece_hbs_bsgp,320.0
 73,Şırnak,kisisel_bakim_cesitli,diger,678.4022465470897,gorece_hbs_bsgp,680.0
 73,Şırnak,egitim,diger,0.0,sabit_sifir,0.0
-74,Bartın,kira,konut,11650.0,tcmb_birim_kira,11650.0
+74,Bartın,kira,konut,12815.000000000002,tcmb_birim_kira,12820.0
 74,Bartın,aidat,konut,0.0,sabit,0.0
 74,Bartın,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 74,Bartın,dogalgaz,enerji_su,979.9589545053263,normatif_tufe,980.0
@@ -3181,7 +3181,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 74,Bartın,sosyal_kultur,diger,346.2988419800283,gorece_hbs_bsgp,350.0
 74,Bartın,kisisel_bakim_cesitli,diger,730.757194542469,gorece_hbs_bsgp,730.0
 74,Bartın,egitim,diger,0.0,sabit_sifir,0.0
-75,Ardahan,kira,konut,7992.126843604594,tcmb_birim_kira,7990.0
+75,Ardahan,kira,konut,8791.339527965054,tcmb_birim_kira,8790.0
 75,Ardahan,aidat,konut,0.0,sabit,0.0
 75,Ardahan,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 75,Ardahan,dogalgaz,enerji_su,1270.580662402649,normatif_tufe,1270.0
@@ -3224,7 +3224,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 75,Ardahan,sosyal_kultur,diger,339.21740383061706,gorece_hbs_bsgp,340.0
 75,Ardahan,kisisel_bakim_cesitli,diger,685.0017332539749,gorece_hbs_bsgp,690.0
 75,Ardahan,egitim,diger,0.0,sabit_sifir,0.0
-76,Iğdır,kira,konut,7641.500000000001,tcmb_birim_kira,7640.0
+76,Iğdır,kira,konut,8405.650000000001,tcmb_birim_kira,8410.0
 76,Iğdır,aidat,konut,0.0,sabit,0.0
 76,Iğdır,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 76,Iğdır,dogalgaz,enerji_su,1048.410152440181,normatif_tufe,1050.0
@@ -3267,7 +3267,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 76,Iğdır,sosyal_kultur,diger,339.21740383061706,gorece_hbs_bsgp,340.0
 76,Iğdır,kisisel_bakim_cesitli,diger,685.0017332539749,gorece_hbs_bsgp,690.0
 76,Iğdır,egitim,diger,0.0,sabit_sifir,0.0
-77,Yalova,kira,konut,11111.0,tcmb_birim_kira,11110.0
+77,Yalova,kira,konut,12222.1,tcmb_birim_kira,12220.0
 77,Yalova,aidat,konut,0.0,sabit,0.0
 77,Yalova,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 77,Yalova,dogalgaz,enerji_su,907.5162764216658,normatif_tufe,910.0
@@ -3310,7 +3310,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 77,Yalova,sosyal_kultur,diger,361.19807773656424,gorece_hbs_bsgp,360.0
 77,Yalova,kisisel_bakim_cesitli,diger,764.5189338870468,gorece_hbs_bsgp,760.0
 77,Yalova,egitim,diger,0.0,sabit_sifir,0.0
-78,Karabük,kira,konut,9740.5,tcmb_birim_kira,9740.0
+78,Karabük,kira,konut,10714.550000000001,tcmb_birim_kira,10710.0
 78,Karabük,aidat,konut,0.0,sabit,0.0
 78,Karabük,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 78,Karabük,dogalgaz,enerji_su,1019.1269874487252,normatif_tufe,1020.0
@@ -3353,7 +3353,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 78,Karabük,sosyal_kultur,diger,346.2988419800283,gorece_hbs_bsgp,350.0
 78,Karabük,kisisel_bakim_cesitli,diger,730.757194542469,gorece_hbs_bsgp,730.0
 78,Karabük,egitim,diger,0.0,sabit_sifir,0.0
-79,Kilis,kira,konut,7344.499999999999,tcmb_birim_kira,7340.0
+79,Kilis,kira,konut,8078.95,tcmb_birim_kira,8080.0
 79,Kilis,aidat,konut,0.0,sabit,0.0
 79,Kilis,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 79,Kilis,dogalgaz,enerji_su,871.2404518879105,normatif_tufe,870.0
@@ -3396,7 +3396,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 79,Kilis,sosyal_kultur,diger,325.5809901347391,gorece_hbs_bsgp,330.0
 79,Kilis,kisisel_bakim_cesitli,diger,715.19181275496,gorece_hbs_bsgp,720.0
 79,Kilis,egitim,diger,0.0,sabit_sifir,0.0
-80,Osmaniye,kira,konut,6759.999999999999,tcmb_birim_kira,6760.0
+80,Osmaniye,kira,konut,7436.0,tcmb_birim_kira,7440.0
 80,Osmaniye,aidat,konut,0.0,sabit,0.0
 80,Osmaniye,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 80,Osmaniye,dogalgaz,enerji_su,783.1011449152845,normatif_tufe,780.0
@@ -3439,7 +3439,7 @@ plaka,il,kalem,grup,tutar_tl,yontem,tutar_tl_10
 80,Osmaniye,sosyal_kultur,diger,321.3073525343656,gorece_hbs_bsgp,320.0
 80,Osmaniye,kisisel_bakim_cesitli,diger,741.7440905633972,gorece_hbs_bsgp,740.0
 80,Osmaniye,egitim,diger,0.0,sabit_sifir,0.0
-81,Düzce,kira,konut,9307.0,tcmb_birim_kira,9310.0
+81,Düzce,kira,konut,10237.7,tcmb_birim_kira,10240.0
 81,Düzce,aidat,konut,0.0,sabit,0.0
 81,Düzce,elektrik,enerji_su,512.6616,normatif_tufe,510.0
 81,Düzce,dogalgaz,enerji_su,958.6564826121376,normatif_tufe,960.0

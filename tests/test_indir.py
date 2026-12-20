@@ -189,8 +189,7 @@ def test_evds_seri_kodlari_ve_govde():
 
 
 def test_evds_govde_eski_istek_ornegiyle_ayni_alanlar():
-    ornek = Path("C:/Users/burak/AppData/Local/Temp/claude/s/032741774883/scratchpad/dl/"
-                 "resmi-fiyat-dogrulama/rent_req.json")
+    ornek = KOK / "tests" / "fixtures" / "evds_kira_istek.json"
     if not ornek.exists():
         pytest.skip("örnek istek dosyası yok")
     o = json.loads(ornek.read_text(encoding="utf-8"))

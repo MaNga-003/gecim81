@@ -1,0 +1,13 @@
+User-agent: *
+
+Disallow: /arama/
+Disallow: /search/
+Disallow: /tag/
+Disallow: /etiket/
+
+Disallow: /temp/
+Disallow: /cache/
+Disallow: /backup/
+
+Sitemap: https://www.ekonomist.com.tr/sitemap.xml
+Sitemap: https://www.ekonomist.com.tr/lastnews.xml

@@ -18,7 +18,9 @@ Akış
        data/gida_fiyat_atilan.csv yazılır. 'su' satırı config/su_tarifeleri.yaml'dan gelir (belediye tarifeleri).
 
 Nezaket: genel tarayıcı kimliği, ardışık ağ istekleri arası >= bekleme_sn (varsayılan 1,2 sn), sınırlı yeniden deneme,
-önbellek. robots.txt (marketfiyati.org.tr) kök dizine izin verir; API ana makinesinin robots.txt'si yoktur.
+önbellek. Bir alan adına (API ana makinesi ve Wikidata SPARQL ana makinesi) İLK istekten önce robots.txt okunur
+(RobotsDenetcisi; ayrıştırma ve "kural yok" politikası indir.robots_ayristir ile ortaktır); yasaklı yola istek atılmaz
+(RobotsYasagiHatasi). 429 ya da HTML (captcha/engel sayfası) yanıtı AŞILMAZ: EngellendiHatasi ile durulur.
 Ticari olmayan proje. Belge: docs/GIDA_FIYATI.md.
 """
 from __future__ import annotations
@@ -35,6 +37,7 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+import urllib.robotparser
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
@@ -44,6 +47,7 @@ import pandas as pd
 import yaml
 
 from . import CONFIG_DIZINI, HAM_DIZINI, VERI_DIZINI
+from .indir import robots_ayristir
 
 ESLEME_YOLU = CONFIG_DIZINI / "market_esleme.yaml"
 SEPET_YOLU = CONFIG_DIZINI / "sepet.yaml"
@@ -77,6 +81,62 @@ class ApiHatasi(MarketHatasi):
 
 class EngellendiHatasi(MarketHatasi):
     """Art arda çok sayıda istek başarısız oldu: sunucu bizi engelliyor olabilir; devam edilmez."""
+
+
+class RobotsYasagiHatasi(MarketHatasi):
+    """robots.txt bu adrese istek atılmasını yasaklıyor: istek atılmaz."""
+
+
+# ------------------------------------------------------------------------------------------------
+# robots.txt denetimi (ağ isteğinden önce)
+# ------------------------------------------------------------------------------------------------
+def _robots_getir(url: str, ua: str, zaman_asimi: float) -> tuple[int, str | None, str]:
+    """robots.txt'yi GET eder: (durum, icerik_tipi, metin). HTTP hata durumları (4xx/5xx) istisna değil, durum olarak döner.
+    Bağlantı hatası URLError/OSError olarak yükselir (çağıran 'kural yok' sayar: indir.Istemci ile aynı politika)."""
+    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "text/plain,*/*"})
+    try:
+        with urllib.request.urlopen(req, timeout=zaman_asimi) as r:
+            return r.status if hasattr(r, "status") else 200, r.headers.get("Content-Type"), \
+                r.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers.get("Content-Type") if e.headers else None, ""
+
+
+class RobotsDenetcisi:
+    """Alan adı başına robots.txt'yi bir kez okur; sonraki isteklerde önbellekten karar verir.
+
+    Politika indir.Istemci ile aynıdır (indir.robots_ayristir): 200 ve gerçek robots içeriği -> kurallara uyulur;
+    200 dışı durum (404, diğer 4xx, 5xx), boş ya da HTML yanıt, bağlantı hatası -> kısıt yok sayılır.
+    Tek fark: robots.txt isteği 429 verirse sunucu bizi sınırlıyor demektir, EngellendiHatasi ile durulur (aşılmaz).
+    robots.txt isteği de ağ isteğidir: 'bekle' çağrılarak istekler arası bekleme uygulanır."""
+
+    def __init__(self, ua: str, zaman_asimi: float, bekle=None, getir=None):
+        self.ua = ua
+        self.zaman_asimi = float(zaman_asimi)
+        self._bekle = bekle or (lambda: None)
+        self._getir = getir or _robots_getir
+        self._kurallar: dict[str, urllib.robotparser.RobotFileParser | None] = {}
+        self.sayac = Counter()
+
+    def izinli_mi(self, url: str) -> bool:
+        p = urllib.parse.urlsplit(url)
+        kok = f"{p.scheme}://{p.netloc}"
+        if kok not in self._kurallar:
+            self._bekle()
+            try:
+                durum, tip, metin = self._getir(kok + "/robots.txt", self.ua, self.zaman_asimi)
+            except (urllib.error.URLError, TimeoutError, ConnectionError, OSError):
+                durum, tip, metin = 0, None, ""
+            self.sayac["robots_istegi"] += 1
+            if durum == 429:
+                raise EngellendiHatasi(f"{kok}/robots.txt 429 döndü: sunucu istekleri sınırlıyor; devam edilmez.")
+            self._kurallar[kok] = robots_ayristir(durum, tip, metin)
+        rp = self._kurallar[kok]
+        return True if rp is None else rp.can_fetch(self.ua, url)
+
+    def denetle(self, url: str) -> None:
+        if not self.izinli_mi(url):
+            raise RobotsYasagiHatasi(f"robots.txt bu adrese izin vermiyor: {url}")
 
 
 # ------------------------------------------------------------------------------------------------
@@ -367,6 +427,8 @@ class Istemci:
         self._son = 0.0
         self._art_arda_hata = 0
         self.sayac = Counter()
+        self.robots = RobotsDenetcisi(api_cfg["kullanici_araci"], float(api_cfg["zaman_asimi_sn"]),
+                                      bekle=self._bekle_ve_isaretle)
 
     def _bekle(self):
         gecen = time.monotonic() - self._son
@@ -374,11 +436,16 @@ class Istemci:
         if gecen < gerek:
             time.sleep(gerek - gecen)
 
+    def _bekle_ve_isaretle(self):
+        self._bekle()
+        self._son = time.monotonic()
+
     def _istek(self, yol: str, govde: dict):
         url = self.cfg["taban_url"].rstrip("/") + "/" + yol.lstrip("/")
         veri = json.dumps(govde, ensure_ascii=False).encode("utf-8")
         basliklar = {"Content-Type": "application/json", "Accept": "application/json",
                      "User-Agent": self.cfg["kullanici_araci"]}
+        self.robots.denetle(url)           # yasaklı yola istek atılmaz; alan adına ilk istekten önce robots.txt okunur
         deneme = int(self.cfg["deneme_sayisi"])
         son_hata = None
         for i in range(deneme):
@@ -389,13 +456,18 @@ class Istemci:
                 with urllib.request.urlopen(req, timeout=float(self.cfg["zaman_asimi_sn"])) as r:
                     govde_b = r.read()
                 self.sayac["ag_istegi"] += 1
+                if govde_b.lstrip()[:1] == b"<":
+                    # JSON yerine HTML: captcha / engel sayfası. Aşılmaz.
+                    raise EngellendiHatasi(f"{yol}: JSON yerine HTML döndü (captcha/engel sayfası olabilir); devam edilmez.")
                 self._art_arda_hata = 0
                 return json.loads(govde_b.decode("utf-8"))
             except urllib.error.HTTPError as e:
                 self.sayac["ag_hatasi"] += 1
+                if e.code == 429:
+                    raise EngellendiHatasi(f"{yol}: HTTP 429 (istek sınırı); sunucuyu zorlamamak için devam edilmez.")
                 son_hata = f"HTTP {e.code}"
-                if not (e.code == 429 or e.code >= 500):
-                    break      # 4xx (429 hariç): yeniden deneme yok
+                if e.code < 500:
+                    break      # 4xx: yeniden deneme yok (429 ise yukarıda durduruldu)
             except (urllib.error.URLError, TimeoutError, ConnectionError, json.JSONDecodeError, OSError) as e:
                 self.sayac["ag_hatasi"] += 1
                 son_hata = f"{type(e).__name__}: {e}"
@@ -480,10 +552,28 @@ def il_merkez_olustur(yenile: bool = False) -> pd.DataFrame:
     """Wikidata'dan (SPARQL, tek istek) il merkezlerini alır ve data/il_merkez.csv'ye yazar. Ham yanıt saklanır."""
     if yenile or not WIKIDATA_HAM_YOLU.exists():
         url = WIKIDATA_URL + "?" + urllib.parse.urlencode({"query": WIKIDATA_SORGU})
+        api = esleme_yukle()["api"]            # genel User-Agent, bekleme ve zaman aşımı market API ile ortak
+        son = [0.0]
+
+        def bekle():
+            kalan = float(api["bekleme_sn"]) - (time.monotonic() - son[0])
+            if kalan > 0:
+                time.sleep(kalan)
+            son[0] = time.monotonic()
+        RobotsDenetcisi(api["kullanici_araci"], 90.0, bekle=bekle).denetle(url)
+        bekle()
         req = urllib.request.Request(url, headers={"Accept": "application/sparql-results+json",
-                                                   "User-Agent": "gecim81-research/0.1 (non-commercial)"})
-        with urllib.request.urlopen(req, timeout=90) as r:
-            ham = json.loads(r.read().decode("utf-8"))
+                                                   "User-Agent": api["kullanici_araci"]})
+        try:
+            with urllib.request.urlopen(req, timeout=90) as r:
+                govde = r.read().decode("utf-8")
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                raise EngellendiHatasi("Wikidata SPARQL: HTTP 429 (istek sınırı); devam edilmez.")
+            raise MarketHatasi(f"Wikidata SPARQL: HTTP {e.code}")
+        if govde.lstrip()[:1] == "<":
+            raise EngellendiHatasi("Wikidata SPARQL: JSON yerine HTML döndü (engel sayfası olabilir); devam edilmez.")
+        ham = json.loads(govde)
         WIKIDATA_HAM_YOLU.parent.mkdir(parents=True, exist_ok=True)
         with open(WIKIDATA_HAM_YOLU, "w", encoding="utf-8") as f:
             json.dump(ham, f, ensure_ascii=False)
