@@ -21,6 +21,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
     rel="stylesheet">
+  <link rel="stylesheet" href="assets/animasyon.css">
   <style>
     /* =====================================================================
    GEÇİM81 — TEKNOLOJİ · EKONOMİ · GÜVEN TASARIM SİSTEMİ
@@ -1749,7 +1750,7 @@
       </div>
 
       <!-- ============ 01: HANE BÜTÇESİ ============ -->
-      <section class="sec" id="gecim">
+      <section class="sec" id="gecim" data-anim="giris">
         <div class="wrap reveal">
           <div class="sec-head">
             <div>
@@ -1826,7 +1827,7 @@
       </section>
 
       <!-- ============ 02: İŞ GÖRÜŞMESİNDE ALT SINIR ============ -->
-      <section class="sec sec-alt" id="gorusme">
+      <section class="sec sec-alt" id="gorusme" data-anim="giris">
         <div class="wrap reveal">
           <div class="sec-head">
             <div>
@@ -1901,7 +1902,7 @@
       </section>
 
       <!-- ============ 03: YÖNTEM, SINIRLAR VE KAYNAKLAR ============ -->
-      <section class="sec" id="yontem">
+      <section class="sec" id="yontem" data-anim="giris">
         <div class="wrap reveal">
           <div class="sec-head">
             <div>
@@ -1964,7 +1965,7 @@
       </section>
 
       <!-- ============ 81 İL HARİTA KÖPRÜSÜ ============ -->
-      <section class="map-bridge">
+      <section class="map-bridge" data-anim="giris">
         <div class="wrap bridge-in reveal">
           <div>
             <span class="sec-k" style="color:#93C5FD">81 il haritası</span>
@@ -2044,6 +2045,8 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="vendor/animejs/anime.umd.min.js"></script>
+  <script src="assets/animasyon.js"></script>
   <script src="assets/il_yollari.js"></script>
   <script src="assets/ortak.js"></script>
   <script src="assets/anasayfa.js"></script>
