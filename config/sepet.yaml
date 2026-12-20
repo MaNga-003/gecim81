@@ -1,0 +1,499 @@
+# gecim81 - Normatif aylık tüketim sepeti (tek kişi, 1+1 yaklaşık 50 m² evde yeni kiracı)
+#
+# Bu dosya YALNIZCA miktar varsayımlarını, kalem-madde eşlemelerini ve yöntem kurallarını taşır.
+# TL fiyatı taşımaz: fiyatlar kodla ham dosyalardan okunur (docs/SEPET_YONTEMI.md bölüm 2).
+# Her sabitin yanında kaynak ya da gerekçe vardır. Kaynağı olmayan sabit "Ö" (öneri) diye işaretlidir.
+#
+# Etiketler:
+#   kaynak_turu: dosya   -> data/ham/ içindeki bir dosyadan kodla okunur, burada yalnızca okuma kuralı yazılıdır
+#   kaynak_turu: resmi   -> resmi yayından alındı (url verilmiştir)
+#   kaynak_turu: ikincil -> haber/kurum raporu aktarımı; resmi belgeyle teyit edilmeli
+#   kaynak_turu: oneri   -> Ö: bu projenin normatif varsayımı, bir kaynağa dayanmaz
+#
+# Önemli bulgu (docs/SEPET_YONTEMI.md bölüm 1): data/ham/tuik_tufe_ortalama_fiyat.xlsx yalnızca 6 madde içerir
+# (elektrik, doğalgaz, doğalgaz abonelik ücreti, benzin, LPG, motorin). Gıda, su ve toplu taşıma madde
+# fiyatı bu tabloda YOKTUR. Bu kalemlerde tufe_maddesi: null yazılıdır; fiyat_acigi bölümüne bakınız.
+
+surum: 1
+tarih: "2026-12-20"
+kapsam: "v1: tek kişi. kisi_sayisi parametresi vardır ama yalnızca 1 desteklenir."
+
+parametreler:
+  kisi_sayisi: 1            # v2'de hane için artırılacak; her kalemde 'olcek' alanı nasıl büyüyeceğini söyler
+  gun_sayisi_ay: 30.4167    # 365/12; günlük miktarlar bununla aya çevrilir
+  hafta_sayisi_ay: 4.3452   # 365/7/12
+  beklenmedik_gider_carpani: 1.05   # kullanıcı kararı (docs/ARASTIRMA.md bölüm 0 ve 2.3); Anker ve WageIndicator da %5 kullanır
+  para_birimi: TL
+
+# ---------------------------------------------------------------------------------------------
+# 1) FİYAT KAYNAĞI: TÜİK TÜFE ortalama fiyat tablosu
+# ---------------------------------------------------------------------------------------------
+fiyat_tablosu:
+  dosya: data/ham/tuik_tufe_ortalama_fiyat.xlsx
+  sayfa: Tablo5
+  okuma_kurali: >
+    Madde satırları 8. satırdan başlar (1 tabanlı). Sütun A madde kodu, sütun B 'Türkçe ad \n İngilizce ad'.
+    Yıl satırı 5, ay satırı 7. satırdadır (Türkçe ay adı). Fiyat ayı = değeri dolu olan en son sütun.
+    Madde adı eşleştirmesi Türkçe adın ilk satırı, baştaki ve sondaki boşluk silinerek yapılır.
+  fiyat_ayi: {yil: 2026, ay: Kasım, ay_no: 11}   # tablodaki en son ay (dosya kapsamı: 2005 Ocak - 2026 Kasım)
+  # Tablodaki TÜM maddeler (dosya 6 madde içerir). Değerler 2026 Kasım sütunundan okundu; testte referans olarak kullanılır.
+  maddeler:
+    - {kod: "0451001", ad: "Elektrik",                      birim_varsayim: "TL/kWh", kasim_2026: 3.8838,  kullanim: "elektrik kalemi"}
+    - {kod: "0452101", ad: "Doğalgaz",                      birim_varsayim: "TL/m3",  kasim_2026: 19.5571, kullanim: "ısınma ve sıcak su kalemi"}
+    - {kod: "0452102", ad: "Doğalgaz abonelik ücreti",      birim_varsayim: "TL (tek seferlik)", kasim_2026: 9755.67, kullanim: "aylık sepete GİRMEZ; tek_seferlik_giderler bölümüne bakınız"}
+    - {kod: "0722201", ad: "Benzin",                        birim_varsayim: "TL/L",   kasim_2026: 73.4716, kullanim: "v1'de kullanılmaz (aracı olmayan kişi)"}
+    - {kod: "0722301", ad: "LPG ücreti (taşıtlar için)",    birim_varsayim: "TL/L",   kasim_2026: 49.6826, kullanim: "v1'de kullanılmaz; ev tüpü fiyatı DEĞİLDİR"}
+    - {kod: "0722101", ad: "Motorin (mazot)",               birim_varsayim: "TL/L",   kasim_2026: 93.7882, kullanim: "v1'de kullanılmaz"}
+  uyari: >
+    Birimler dosyada yazılı değildir; yukarıdaki birimler değerlerin büyüklüğünden çıkarılmış varsayımdır
+    (ör. elektrik 3,88 TL/kWh, doğalgaz 19,56 TL/m3). Testte büyüklük aralığı kontrol edilir.
+
+# ---------------------------------------------------------------------------------------------
+# 2) KONUT
+# ---------------------------------------------------------------------------------------------
+konut:
+  tip: "1+1 (1 oda + salon)"
+  alan_m2: 50
+  alan_kaynak_turu: oneri
+  alan_gerekce: >
+    50 m2 kullanıcı kararıdır (docs/ARASTIRMA.md bölüm 0, onaylanan varsayım 2). Resmi bir '1+1 ortalama alanı' tablosu
+    bulunamadı (TÜİK yapı izin bültenleri oda sayısına göre alan vermiyor); 50 m2 doğrulanmış bir istatistik değil, normatif bir varsayımdır.
+    Planlı Alanlar İmar Yönetmeliği'ndeki en küçük daire tabanı net 28,5 m2'dir (haber aktarımı); 50 m2 bunun üzerinde ve tek kişi için yeterli kabul edilir.
+  oda_tanimi: >
+    TÜİK 'oda sayısı' salon dahil, mutfak-banyo-wc hariç sayar (tuik_oda_sayisi_2021.xls başlık notu).
+    1+1 = 2 oda, tablodaki '1-2 oda' sınıfına girer. Türkiye'de bu sınıfın payı %6,66, ortalama oda sayısı 3,5696 (2021).
+    Yani 1+1 tipik konut değil, küçük konuttur; TCMB ortanca birim kirası küçük konutlar için TL/m2 bakımından düşük kalabilir (bkz. zayıflıklar).
+  oda_sayisi: 2
+  oda_tablosu:
+    dosya: data/ham/tuik_oda_sayisi_2021.xls
+    turkiye_satiri_adi: "Toplam-Total"
+    ortalama_oda_sutun_indeksi: 2     # 0 tabanlı; header=None okumada
+    ortalama_oda_referans: 3.569604   # Türkiye, 2021; testte dosyadan okunan değerle karşılaştırılır
+  kira:
+    yontem: "kira_tl = alan_m2 x TCMB birim kira (TL/m2) x 1,0"
+    kaynak_turu: dosya
+    dosya: data/ham/tcmb_birim_kira.json
+    alan_adi_kalibi: "TP_BK_<IL>"
+    donem: "dosyadaki en son çeyrek (2026 Ç3)"
+    eksik_il_yedegi: "Ardahan, Bayburt, Bingöl, Gümüşhane, Hakkari, Şırnak, Tunceli: ML modülü tahmin eder (docs/ARASTIRMA.md bölüm 4.4)"
+    bsgp_olcekleme: false            # il verisi var; ayrıca PLI ile çarpılmaz (çifte sayım)
+    kucuk_konut_duzeltmesi: 1.0      # v1'de düzeltme yok; zayıflık olarak belgelendi
+  aidat:
+    aylik_tl: 0
+    kaynak_turu: oneri
+    gerekce: >
+      Güvenilir, il bazında, düz apartman aidatı kaynağı yoktur. Bulunan tek derleme (Apsiyon 2025) site ve rezidans ağırlıklıdır,
+      ortalama aidata ısınma, sıcak su ve elektrik giderleri dahildir; bunu eklemek enerji kalemiyle çifte sayım yaratır.
+      Bu yüzden v1'de ortak gider 0 alınır: kişi merkezi ısıtmasız, asansörsüz, site dışı düz apartmanda oturur (normatif varsayım).
+      Duyarlılık analizinde aidat 0 / 500 / 1.500 TL denenmelidir. Zayıflık: sonucu aşağı yanlı kılar.
+    bsgp_olcekleme: false
+  tek_seferlik_giderler:   # aylık sepete GİRMEZ; yalnızca raporda gösterilir
+    - ad: "Doğalgaz abonelik ücreti"
+      tufe_maddesi: "Doğalgaz abonelik ücreti"
+      neden_disarida: "Yeni kiracının bir kez ödediği açılış bedelidir (Kasım 2026: 9.755,67 TL). Aylık maaş formülüne dahil edilirse yeni kiracı giderini aylık gibi gösterir."
+    - ad: "Depozito, taşınma, komisyon"
+      neden_disarida: "Tek seferlik; kaynak verisi yok."
+
+# ---------------------------------------------------------------------------------------------
+# 3) ENERJİ VE SU
+# ---------------------------------------------------------------------------------------------
+enerji_su:
+  olcek_orani:
+    aciklama: >
+      Ulusal HANE ortalaması 1+1 konuta oda sayısı oranıyla indirgenir: 2 oda / 3,5696 ortalama oda = 0,5603.
+      Oda sayısı hem ısıtılan hacmin hem hane büyüklüğünün kaba göstergesidir. Serbest parametre yoktur; oran dosyadan hesaplanır.
+    formul: "oda_sayisi / ortalama_oda_turkiye"
+    deger: 0.5603
+    kaynak_turu: dosya
+    dosya: data/ham/tuik_oda_sayisi_2021.xls
+
+  elektrik:
+    tufe_maddesi: "Elektrik"
+    birim: kWh
+    miktar_aylik: 132
+    miktar_hesabi: "2.824 kWh/yıl ÷ 12 = 235,3 kWh/ay (ulusal hane ortalaması) x 0,5603 = 131,9 -> 132"
+    kaynak_turu: ikincil
+    kaynak_url: "https://www.birgun.net/haber/emodan-gizli-elektrik-zammi-uyarisi-665387"
+    kaynak_notu: >
+      EMO'nun EPDK 2024 verisine (mesken toplamı 75,09 milyar kWh) ve TÜİK hane sayısına dayanan aktarımı: aile başına yıllık ortalama ~2.824 kWh.
+      Payda mesken ABONE sayısı (44,2 milyon) olsaydı ortalama yaklaşık 1.700 kWh/yıl (142 kWh/ay) çıkardı; hane tabanlı değer daha yüksek olduğu için temkinli seçildi.
+      Resmi EPDK mesken abone başı yıllık tablosuyla teyit edilmeli.
+    aralik_duyarlilik: [79, 132, 200]   # abone tabanlı x oran | seçilen | haberlerdeki ~200 kWh/ay
+    bsgp_grubu: null
+    bsgp_gerekce: "Elektrik tarifesi ülke genelinde tektir; fiyat tablosu zaten ulusaldır, bölgesel ölçekleme yapılmaz."
+    olcek: hane_basi
+
+  dogalgaz:
+    tufe_maddesi: "Doğalgaz"
+    birim: m3
+    miktar_aylik_yillik_ortalama: 48.1
+    miktar_hesabi: "yıllık ortalama hane tüketimi 1.031 m3 ÷ 12 = 85,9 m3/ay x 0,5603 = 48,1 m3/ay"
+    kaynak_turu: ikincil
+    kaynak_url: "https://gazbir.org.tr/uploads/file/Ocak-2026-Sektor-Raporu.pdf"
+    kaynak_notu: >
+      GAZBİR aylık sektör raporları (EPDK verisine dayanır), 'ortalama hane başı konut tüketimi' (konut abonesi başına m3).
+      Kullanılan 12 ay: 2025 Ocak-Ekim ve 2024 Kasım-Aralık (2025 Kasım-Aralık raporu bulunamadı).
+      Ayrıntılı rapor adresleri docs/SEPET_YONTEMI.md bölüm 4.3'tedir.
+    hane_aylik_m3_profil:    # Ocak..Aralık; konut abonesi başına m3/ay
+      ocak: 176      # 2025
+      subat: 179     # 2025
+      mart: 181      # 2025
+      nisan: 112     # 2025
+      mayis: 70      # 2025
+      haziran: 24    # 2025
+      temmuz: 16     # 2025
+      agustos: 13    # 2025
+      eylul: 14      # 2025
+      ekim: 25       # 2025
+      kasim: 75      # 2024 (2025 raporu bulunamadı)
+      aralik: 146    # 2024 (2025 raporu bulunamadı)
+    hane_yillik_toplam_m3: 1031
+    aylik_profil_1arti1_m3: [98.6, 100.3, 101.4, 62.8, 39.2, 13.4, 9.0, 7.3, 7.8, 14.0, 42.0, 81.8]  # profil x 0,5603
+    maas_hesabinda_kullanilan: "yıllık ortalama (48,1 m3/ay); hedef net maaş yıllık ortalamadır. Kış faturası ortalamanın yaklaşık iki katıdır (nakit akışı notu)."
+    bsgp_grubu: null
+    bsgp_gerekce: "BOTAŞ satış tarifesi ülke genelinde aynıdır; dağıtım bedeli farkı (şirkete göre 2,15-5,21 TL/m3) v1'de ihmal edilir."
+    iklim_olcekleme:
+      # Yöntem anahtarı: sabit_ulusal (eski davranış, her ilde 48,1 m3) | orantili_hdd (A1) | us_hdd (A2).
+      # Seçim, docs/ISINMA_YONTEMI.md bölüm 3'teki önceden yazılmış kurala göre gecim81.isinma.secim() ile yapılır;
+      # testler bu anahtarın secim() çıktısıyla aynı olduğunu ölçer. Geri dönüş: yalnızca bu satırı sabit_ulusal yapın.
+      yontem: "us_hdd"
+      # Muğla istasyon temsil sınaması (docs/ISINMA_YONTEMI.md bölüm 10): il merkezi istasyonu (MUĞLA, iç kesim) yerine nüfus ağırlıklı
+      # ilçe HDD'si kullanılsın mı? Karar, önceden yazılan kuralın çıktısıdır (isinma.mugla_sinama()); testler ayarın karara eşit
+      # olduğunu ölçer. Kural uygulandı: istisna koşulları sağlanmadı (aday birincil/ikincil LOO MAPE'yi iyileştirmedi), il merkezi kuralı kalır.
+      istasyon_istisnasi:
+        mugla_ilce_agirlikli: false
+      kural: "gaz_il = taban + isinma_ulusal x f(HDD_il); taban = t x 48,1 (yaz Tem-Ağu payı, ölçeklenmez); f ağırlıklı ortalaması 1"
+      taban_payi_kaynagi: "data/isinma_gaz_bolge_ozet.csv, ULUSAL, son12ay_2025-10_2026-09: Tem-Ağu ortalaması x 12 / yıllık m3 (dosyadan okunur)"
+      hdd_kaynagi: "data/isinma_hdd_il.csv (MGM gün-derece, il merkezi, 2011-2025 ortalaması)"
+      agirlik_kaynagi: "data/ham/tuik_isinma_yakiti_2021.xls doğalgazlı hane sayısı (HDD_ref ve ulusal ortalamanın korunması için)"
+      us_b: "b dosyadan hesaplanır (EPDK il hane başı tüketimi, 81 il, MAPE en küçük; ızgara 0-2 adım 0,01); burada sabit yazılmaz"
+      oneri_v1_eski: "MGM gün-derece (HDD) ya da GAZBİR bölge/il hane tüketimi ile il ölçekleme (uygulandı: docs/ISINMA_YONTEMI.md)"
+      neden_bsgp_konut_kullanilmaz: >
+        BSGP 'Konut' grubu (2024) kira ağırlıklıdır: İstanbul 147,3, Ağrı-Kars-Iğdır-Ardahan 73,8. Soğuk doğuda ısınma tüketimi
+        daha yüksektir (GAZBİR Ocak 2026: Doğu Anadolu 247,1 m3, Marmara 180,8 m3, ulusal 199 m3; yani doğu ulusalın 1,24 katı)
+        ama endeks 0,74 çarpanı verirdi. Yön tersine dönerdi; bu yüzden ısınmada BSGP ölçekleme yapılmaz.
+      test: "doğu bölgesi çarpanı >= 1,0 olmalı; BSGP konut endeksiyle ölçekleme bu testi geçemez"
+    yakit_alternatifi:
+      not: >
+        Doğalgazı olmayan illerde (2021: 81 ilin 48'inde doğalgaz payı %50'nin altında, ulusal %59,6) kömür-odun-tüp-elektrik kullanılır.
+        TÜFE tablosunda kömür, odun ve ev tüpü fiyatı YOKTUR ('LPG ücreti (taşıtlar için)' araç yakıtıdır, tüp değildir).
+        v1'de her il için doğalgaz-eşdeğeri enerji maliyeti kullanılır (normatif basitleştirme); ilin fiilen ne yaktığı modellenmez.
+      dosya: data/ham/tuik_isinma_yakiti_2021.xls
+      v1_ek_kalem: "yok"
+
+  su:
+    tufe_maddesi: null
+    tufe_durumu: "TÜFE ortalama fiyat tablosunda su maddesi yok"
+    birim: m3
+    miktar_aylik: 4.4
+    miktar_hesabi: "146 L/kişi/gün x 30,4167 gün = 4,44 m3/ay"
+    kaynak_turu: ikincil
+    kaynak_url: "https://www.alomaliye.com/2025/12/09/su-ve-atiksu-istatistikleri-2024/"
+    kaynak_notu: >
+      TÜİK 2024: belediyelerin şebekeden çektiği kişi başı günlük su 255 L'dir ama kayıp-kaçağı ve tüm kullanımı içerir; hane tüketimi değildir.
+      ASKİ ölçümüne dayalı kişi başı günlük tüketim 146 L (haber aktarımı) alındı. Resmi hanehalkı tüketim tablosuyla teyit edilmeli.
+    fiyat_kaynagi: "yok (bkz. fiyat_acigi)"
+    fiyat_referans_notu: >
+      Yalnızca büyüklük göstergesi (kaynak: Kasım 2026 '30 büyükşehir 10 m3 fatura' karşılaştırması, haber aktarımı, atıksu dahil):
+      İstanbul 669,10 TL, Ankara 593,60 TL, Bursa 626 TL, Muğla 729,50 TL. Yani yaklaşık 59-73 TL/m3.
+      Bunlar hesaba girmez; belediye tarifeleri 81 il için derlenmedi.
+    bsgp_grubu: null
+    bsgp_gerekce: "Tarife belediyeye göre değişir; BSGP 'Konut' grubu kira ağırlıklı olduğundan bu amaçla kullanılmaz."
+    olcek: kisi_basi
+
+  # Not: Sıcak su ve yemek pişirme doğalgaz kalemine dahildir (GAZBİR hane tüketimi). Ayrı kalem yoktur.
+
+# ---------------------------------------------------------------------------------------------
+# 4) GIDA (TÜBER enerji düzeyi ~2.200 kcal/gün)
+# ---------------------------------------------------------------------------------------------
+gida:
+  bsgp_grubu: "Gıda ve alkolsüz içecekler"
+  enerji_hedefi:
+    kcal_gun: 2200
+    aralik_kcal: [2200, 2500]
+    gerekce: >
+      TÜBER enerji gereksinimi tablosu (Tablo 9.1): hafif etkin erkek 2.500 kcal, hafif etkin kadın 2.100 kcal, orta etkin kadın 2.300 kcal.
+      Cinsiyetten bağımsız tek kişi için aralığın alt ucundaki 2.200 kcal desenine karar verildi (asgari ama yeterli).
+      TÜBER 2.200 kcal deseni: gerekli (essential) enerji ~1.990-2.165 kcal + isteğe bağlı enerji ~210-235 kcal (şeker, yağ).
+  kaynak_turu: resmi
+  kaynak_url: "https://hsgm.saglik.gov.tr/depo/birimler/saglikli-beslenme-ve-hareketli-hayat-db/Dokumanlar/Kitaplar/Turkiye-Beslenme-Rehberi-ingilizce.pdf"
+  kaynak_notu: >
+    Porsiyon sayıları ve gramajlar T.C. Sağlık Bakanlığı 'Türkiye Beslenme Rehberi (TÜBER)' resmi İngilizce baskısının
+    Ek 3.1.1 (enerji düzeyine göre günlük/haftalık porsiyon) ve Ek 2.1.1-2.1.9 (standart porsiyon ölçüleri) tablolarından alındı.
+    Bu baskı TÜBER 2015/2016'dır. TÜBER 2022'nin tam metni (PDF) bu ortamda metin olarak okunamadı; yalnızca Prof. Pekcan'ın
+    2022 rehberini özetleyen sunumundaki genel aralıklar okunabildi (süt 2-3, et-tavuk-balık-yumurta 1/4-2, ekmek-tahıl 2,5-8, sebze 1-4,
+    meyve 1,5-3 porsiyon/gün; https://hsgm.saglik.gov.tr/media/attachments/2025/05/12/turkiye-beslenme-rehberi-2022.pdf).
+    Seçilen 2.200 kcal değerlerinin hepsi bu 2022 aralıklarının içindedir, ama 2022 baskısının 2.200 kcal satırı elle teyit edilmedi.
+  tuber_2200_deseni:   # Ek 3.1.1, 2.200 kcal sütunu
+    sut_yogurt_peynir_por_gun: 3
+    et_tavuk_balik_yumurta_por_gun: 1.5     # balık ve yumurta bu toplamın içindedir
+    balik_por_hafta: 2
+    yumurta_por_hafta: 2.5
+    kuru_baklagil_por_hafta: 3
+    kuruyemis_tohum_por_gun: 0.5
+    ekmek_tahil_por_gun: 5
+    meyve_por_gun: 2.5
+    sebze_por_gun: 3.5
+    sebze_hafta_por: {yesil_yaprakli: 4, diger_yesil: 4, kirmizi_turuncu_mor: 8, beyaz: 5, nisastali: 3.5}   # toplam 24,5 = 3,5 x 7; beyaz için aralık 3-6, ortası 'ö' seçildi
+    yag_g_gun: 35
+    eklenen_seker_g_gun: 35
+  fiyat_durumu: >
+    TÜİK ortalama fiyat tablosunda gıda maddesi YOKTUR (tablo yalnızca enerji ve akaryakıt içerir). TÜİK madde düzeyinde ortalama fiyat
+    yayımlamayı Nisan 2022'den sonra bıraktı (haber aktarımı). Bu yüzden her gıda satırında tufe_maddesi: null yazılıdır
+    ve 'aranacak_madde' yalnızca dış fiyat kaynağında aranacak adı gösterir. Bkz. fiyat_acigi.
+  kalemler:
+    # --- Süt, yoğurt, peynir: 3 porsiyon/gün = 1 süt + 1 yoğurt + 1 peynir ---
+    - {id: sut,            ad: "Süt (UHT/pastörize, yarım yağlı)", tuber_grubu: sut_grubu,   porsiyon_gun: 1, porsiyon_olcusu: "240 mL", aylik_miktar: 7.30,  birim: L,   aranacak_madde: "Süt, UHT, yarım yağlı", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER Ek 2.1.1: 1 porsiyon süt = 1 su bardağı 240 mL"}
+    - {id: yogurt,         ad: "Yoğurt",                          tuber_grubu: sut_grubu,   porsiyon_gun: 1, porsiyon_olcusu: "200 g",  aylik_miktar: 6.08,  birim: kg,  aranacak_madde: "Yoğurt, tam yağlı, kova ya da kase", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER Ek 2.1.1: 1 porsiyon yoğurt = 1 su bardağı ya da küçük kase 200 mL (kg ile eşit alındı)"}
+    - {id: beyaz_peynir,   ad: "Beyaz peynir",                    tuber_grubu: sut_grubu,   porsiyon_gun: 1, porsiyon_olcusu: "60 g",   aylik_miktar: 1.83,  birim: kg,  aranacak_madde: "Beyaz peynir, tam yağlı, açık ya da ambalajlı", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER Ek 2.1.1: 1 porsiyon beyaz peynir = 3 parmak ya da 2 kibrit kutusu, 60 g"}
+    # --- Et grubu: 1,5 porsiyon/gün toplam = balık 2/hafta + yumurta 2,5/hafta + kalan et ve tavuk (yarı yarıya) ---
+    - {id: yumurta,        ad: "Yumurta",                         tuber_grubu: et_grubu,    porsiyon_hafta: 2.5, porsiyon_olcusu: "2 küçük yumurta = 100 g", aylik_miktar: 21.7, birim: adet, aranacak_madde: "Yumurta, 10'lu ya da 30'lu koli, M boy", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER Ek 3.1.1: 2.200 kcal için haftada 2,5 porsiyon; 1 porsiyon = 2 yumurta; yani haftada 5 yumurta (aylık 5 x 4,3452 = 21,7)"}
+    - {id: balik,          ad: "Balık (temizlenmemiş, taze)",     tuber_grubu: et_grubu,    porsiyon_hafta: 2, porsiyon_olcusu: "150 g pişmiş = 250-300 g temizlenmemiş (orta 275 g)", aylik_miktar: 2.39, birim: kg, aranacak_madde: "Balık (hamsi, istavrit, palamut gibi yaygın ve ucuz tür)", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER Ek 3.1.1: haftada 2 porsiyon balık (biri yağlı). 8,69 porsiyon x 275 g. Tür seçimi fiyatı belirler; ucuz yaygın tür varsayıldı (Ö)"}
+    - {id: kirmizi_et,     ad: "Kırmızı et (kemiksiz, kuşbaşı/kıyma)", tuber_grubu: et_grubu, porsiyon_ay: 13.04, porsiyon_olcusu: "100 g çiğ bütün parça", aylik_miktar: 1.30, birim: kg, aranacak_madde: "Dana kıyma ya da kuşbaşı, kemiksiz", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER Ek 3.1.1 toplamı 1,5 por/gün = 45,6 por/ay; balık 8,69 ve yumurta 10,86 çıkınca 26,07 por kalır; yarısı kırmızı et. Bölüşüm (50/50) Ö: TÜBER kırmızı eti sınırlar ama oran vermez. 1 por = 100 g çiğ bütün (TÜBER 10.2.4)"}
+    - {id: tavuk,          ad: "Tavuk (kemikli, bütün/but)",      tuber_grubu: et_grubu,    porsiyon_ay: 13.04, porsiyon_olcusu: "165 g çiğ kemikli", aylik_miktar: 2.15, birim: kg, aranacak_madde: "Tavuk, bütün ya da but, taze", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "Kalan porsiyonların diğer yarısı. TÜBER 10.2.4: 80 g pişmiş porsiyon %30 kemik ve %30 pişirme kaybıyla 165 g çiğ kemikli tavuğa eşittir"}
+    # --- Kuru baklagil: haftada 3 porsiyon x 50 g çiğ ---
+    - {id: kuru_fasulye,   ad: "Kuru fasulye",                    tuber_grubu: baklagil,    porsiyon_hafta: 1, porsiyon_olcusu: "50 g çiğ (130 g pişmiş)", aylik_miktar: 0.22, birim: kg, aranacak_madde: "Kuru fasulye, dermason ya da barbunya", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER Ek 3.1.1: 2.200 kcal için haftada 3 porsiyon baklagil (günlük satırda 1/2; alt değer alındı). Üç türe eşit bölüştürüldü (Ö)"}
+    - {id: nohut,          ad: "Nohut",                           tuber_grubu: baklagil,    porsiyon_hafta: 1, porsiyon_olcusu: "50 g çiğ", aylik_miktar: 0.22, birim: kg, aranacak_madde: "Nohut, kuru", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "Aynı"}
+    - {id: mercimek,       ad: "Kırmızı mercimek",                tuber_grubu: baklagil,    porsiyon_hafta: 1, porsiyon_olcusu: "50 g çiğ", aylik_miktar: 0.22, birim: kg, aranacak_madde: "Mercimek, kırmızı", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "Aynı"}
+    # --- Kuruyemiş ---
+    - {id: kuruyemis,      ad: "Fındık (ya da ceviz)",            tuber_grubu: kuruyemis,   porsiyon_gun: 0.5, porsiyon_olcusu: "30 g", aylik_miktar: 0.46, birim: kg, aranacak_madde: "Fındık içi, çiğ", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER Ek 3.1.1: günde 1/2 porsiyon (alt değer; üst değer 1). 1 porsiyon fındık = 30 g"}
+    # --- Ekmek ve tahıl: 5 porsiyon/gün = ekmek 3 + pirinç 0,75 + bulgur 0,5 + makarna 0,75 ---
+    - {id: ekmek,          ad: "Ekmek",                           tuber_grubu: ekmek_tahil, porsiyon_gun: 3,    porsiyon_olcusu: "50 g", aylik_miktar: 4.56, birim: kg, aranacak_madde: "Ekmek, beyaz (halk ekmeği ya da fırın)", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER Ek 3.1.1: 2.200 kcal için günde 5 porsiyon ekmek-tahıl. Bölüşüm (3 ekmek + 2 pilav-makarna) Ö; ekmek Türk mutfağında ana kaynaktır. 1 porsiyon ekmek = 50 g"}
+    - {id: pirinc,         ad: "Pirinç",                          tuber_grubu: ekmek_tahil, porsiyon_gun: 0.75, porsiyon_olcusu: "30 g çiğ (90 g pişmiş)", aylik_miktar: 0.68, birim: kg, aranacak_madde: "Pirinç, baldo ya da osmancık", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER Ek 2.1.5 dipnot 3: 1 porsiyon = 30 g çiğ pirinç"}
+    - {id: bulgur,         ad: "Bulgur",                          tuber_grubu: ekmek_tahil, porsiyon_gun: 0.5,  porsiyon_olcusu: "25 g çiğ (90 g pişmiş)", aylik_miktar: 0.38, birim: kg, aranacak_madde: "Bulgur, pilavlık", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER Ek 2.1.5 dipnot 3: 1 porsiyon = 25 g çiğ bulgur"}
+    - {id: makarna,        ad: "Makarna",                         tuber_grubu: ekmek_tahil, porsiyon_gun: 0.75, porsiyon_olcusu: "30 g çiğ (75 g pişmiş)", aylik_miktar: 0.68, birim: kg, aranacak_madde: "Makarna, kuru, 500 g paket", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER Ek 2.1.5 dipnot 3: 1 porsiyon = 30 g çiğ makarna"}
+    # --- Sebze: 3,5 porsiyon/gün = haftada 24,5 porsiyon; renk sınıfları TÜBER Ek 3.1.1 ---
+    - {id: marul,          ad: "Yeşil yapraklı (marul, ıspanak, maydanoz)", tuber_grubu: sebze, porsiyon_hafta: 4, porsiyon_olcusu: "75 g çiğ doğranmış", aylik_miktar: 1.30, birim: kg, aranacak_madde: "Marul ya da ıspanak", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER Ek 3.1.1 haftada 4 porsiyon; Ek 2.1.7 dipnot 2: 1 porsiyon çiğ yapraklı = 75 g. Temsilci ürün Ö"}
+    - {id: salatalik,      ad: "Salatalık",                       tuber_grubu: sebze,       porsiyon_hafta: 2, porsiyon_olcusu: "150 g çiğ", aylik_miktar: 1.30, birim: kg, aranacak_madde: "Salatalık", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "'Diğer yeşil' sınıfı haftada 4 porsiyon (3-5 aralığının ortası); ikiye bölündü (Ö)"}
+    - {id: yesil_biber,    ad: "Yeşil biber",                     tuber_grubu: sebze,       porsiyon_hafta: 2, porsiyon_olcusu: "150 g", aylik_miktar: 1.30, birim: kg, aranacak_madde: "Biber, sivri ya da dolmalık", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "Aynı sınıf"}
+    - {id: domates,        ad: "Domates",                         tuber_grubu: sebze,       porsiyon_hafta: 4, porsiyon_olcusu: "150 g", aylik_miktar: 2.61, birim: kg, aranacak_madde: "Domates", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "'Kırmızı-turuncu-mavi-mor' sınıfı haftada 8 porsiyon (TÜBER Ek 3.1.1); domates ve havuç arasında eşit bölündü (Ö)"}
+    - {id: havuc,          ad: "Havuç",                           tuber_grubu: sebze,       porsiyon_hafta: 4, porsiyon_olcusu: "150 g", aylik_miktar: 2.61, birim: kg, aranacak_madde: "Havuç", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "Aynı sınıf"}
+    - {id: kuru_sogan,     ad: "Kuru soğan",                      tuber_grubu: sebze,       porsiyon_hafta: 2.5, porsiyon_olcusu: "150 g", aylik_miktar: 1.63, birim: kg, aranacak_madde: "Soğan, kuru", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "'Beyaz' sınıf haftada 5 porsiyon (aralık 3-6); soğan ve lahana arasında eşit bölündü (Ö)"}
+    - {id: lahana,         ad: "Beyaz lahana",                    tuber_grubu: sebze,       porsiyon_hafta: 2.5, porsiyon_olcusu: "150 g", aylik_miktar: 1.63, birim: kg, aranacak_madde: "Lahana, beyaz", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "Aynı sınıf"}
+    - {id: patates,        ad: "Patates",                         tuber_grubu: sebze,       porsiyon_hafta: 3.5, porsiyon_olcusu: "90 g", aylik_miktar: 1.37, birim: kg, aranacak_madde: "Patates", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "'Nişastalı' sınıf haftada 3,5 porsiyon; Ek 2.1.7 dipnot 2: patates porsiyonu 90 g"}
+    # --- Meyve: 2,5 porsiyon/gün ---
+    - {id: elma,           ad: "Elma",                            tuber_grubu: meyve,       porsiyon_gun: 0.8333, porsiyon_olcusu: "150 g", aylik_miktar: 3.80, birim: kg, aranacak_madde: "Elma", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER Ek 3.1.1: 2.200 kcal için günde 2,5 porsiyon meyve; Ek 2.1.9 dipnot 1: porsiyon 150 g (muz 100 g). Üç temsilci ürüne eşit porsiyon (Ö)"}
+    - {id: portakal,       ad: "Portakal ya da mandalina",        tuber_grubu: meyve,       porsiyon_gun: 0.8333, porsiyon_olcusu: "150 g", aylik_miktar: 3.80, birim: kg, aranacak_madde: "Portakal", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "Aynı"}
+    - {id: muz,            ad: "Muz",                             tuber_grubu: meyve,       porsiyon_gun: 0.8333, porsiyon_olcusu: "100 g", aylik_miktar: 2.53, birim: kg, aranacak_madde: "Muz", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "Muz porsiyonu 100 g (TÜBER Ek 2.1.9)"}
+    # --- Yağ, şeker, çay ---
+    - {id: aycicek_yagi,   ad: "Ayçiçek yağı",                    tuber_grubu: yag,         gun_g: 17.5, aylik_miktar: 0.58, birim: L, aranacak_madde: "Ayçiçek yağı, 1-5 L şişe", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER Ek 3.1.1 2.200 kcal: 35 g/gün yağ (satırdaki ilk sayı okunurken belirsizdi; 2.200 sütunu 35 olarak alındı, bir alt/üst komşu değerler 30 ve 40). 50/50 zeytinyağı-ayçiçek bölüşümü Ö. 532 g/ay ÷ 0,915 kg/L = 0,58 L"}
+    - {id: zeytinyagi,     ad: "Zeytinyağı",                      tuber_grubu: yag,         gun_g: 17.5, aylik_miktar: 0.58, birim: L, aranacak_madde: "Zeytinyağı, sızma ya da natürel", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER zeytinyağını önerir; fiyat farkı nedeniyle yağın yarısı alındı (Ö)"}
+    - {id: seker,          ad: "Toz şeker",                       tuber_grubu: isteye_bagli, gun_g: 35, aylik_miktar: 1.06, birim: kg, aranacak_madde: "Toz şeker, 1 kg", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER Ek 3.1.2: 2.200 kcal desenindeki isteğe bağlı enerji (210-235 kcal) için en çok 35 g eklenen şeker (yarım yağlı süt satırı; fındık alt düzeyinde). 35 g x 30,4167 = 1,06 kg"}
+    - {id: cay,            ad: "Çay (kuru)",                      tuber_grubu: tuber_disi,  gun_g: 10, aylik_miktar: 0.30, birim: kg, aranacak_madde: "Çay, dökme siyah, 500 g-1 kg", tufe_maddesi: null, bsgp_grubu: "Gıda ve alkolsüz içecekler", olcek: kisi_basi, gerekce: "TÜBER'de yok. Ö: günde 4 bardak x ~2,5 g kuru çay. Çay sosyal ve kültürel olarak temel içecektir; HBS 'gıda ve alkolsüz içecekler' payının içindedir"}
+  gida_kapsam_disi: "Tuz, salça, baharat, sirke, bal-reçel, hazır gıda, dışarıda yemek (lokanta ayrı kalem), su (şebeke suyu su kalemindedir). Bu kalemler gıda_TL'yi aşağı yanlı kılar."
+  ayiklama_kaybi: {carpan: 1.0, not: "Sebze ve meyvede kabuk-sap-çekirdek kaybı eklenmedi; TÜBER yenilebilir ağırlık verir. Gerçek satın alma miktarı yaklaşık %10-30 fazla olabilir (zayıflık)."}
+
+# ---------------------------------------------------------------------------------------------
+# 5) GÖRELİ KALEMLER (tabloda madde fiyatı olmayanlar)
+# ---------------------------------------------------------------------------------------------
+gorece_yontem:
+  formul: "tutar_ulusal_g = gida_TL_ulusal x oran_g ;  oran_g = pay_g / pay_gida ;  tutar_il_g = tutar_ulusal_g x PLI_g(il) / 100"
+  uyari_cifte_sayim: >
+    gida_TL_ulusal, gıda kalemlerinin ULUSAL fiyatlarla toplamıdır; bölgesel PLI ile çarpılmadan önceki tutardır.
+    Aksi halde gıda fiyat düzeyi hem gıda_TL'de hem PLI_g'de iki kez sayılır.
+  tablo:
+    dosya: data/ham/tuik_hbs_gelir_dilimi.xls
+    sayfa: t36
+    baslik: "Gelire göre sıralı %20'lik gruplarda tüketim harcamasının türlerine göre dağılımı, İBBS 1. Düzey, 2024-2025"
+  dilim: "2.%20 - 2nd20%"
+  donem: "2023-25"
+  sutun_indeksi: 6        # 0 tabanlı (pandas header=None). 5 = 2022-24, 6 = 2023-25. 1.%20 için 4, 3.%20 için 8
+  tablo_ulusal_mi: false
+  bolge_ortalamasi: >
+    Dosya ULUSAL değil 12 İBBS-1 bölgesinin ayrı ayrı pay tablosudur; her bölgenin %20'lik dilimleri o bölgenin kendi gelir sıralamasındandır.
+    Pay_g = 12 bölgenin 2.%20 dilimi, 2023-25 sütunundaki payın EŞİT AĞIRLIKLI aritmetik ortalaması. Ardından oran_g = Pay_g / Pay_gida (oranların ortalaması DEĞİL, ortalamaların oranı).
+    Eşit ağırlık seçildi çünkü dosyada nüfus ya da hane ağırlığı yok; hane ağırlığı için il-bölge eşlemesi gerekir (zayıflık).
+  okuma_kurali: >
+    Bölge başlığı: sütun 1'de 'TR' + rakam/harf + boşluk ile başlayan metin ('TR1 İstanbul', 'TR2 Batı Marmara - TR2 West Marmara', ...; 12 bölge).
+    Harcama satırı: o başlıktan sonraki 14 satır; sütun 0 metninin ' - ' öncesi harcama türü adıdır; 'Toplam tüketim harcaması' satırı = 100.
+    Her bölgede 13 harcama grubunun toplamı 100 (+-0,1) olmalıdır (test).
+  harcama_satirlari:     # dosyadaki ad -> kalem
+    "Gıda ve alkolsüz içecekler": {rol: capa}
+    "Giyim ve ayakkabı": {kalem: giyim}
+    "Mobilya, ev aletleri ve ev bakım hizmetleri": {kalem: ev_esyasi_bakim}
+    "Sağlık": {kalem: saglik}
+    "Ulaştırma": {kalem: ulasim}
+    "Bilgi ve iletişim": {kalem: iletisim}
+    "Eğlence, spor ve kültür": {kalem: sosyal_kultur}
+    "Eğitim hizmetleri": {kalem: egitim}
+    "Lokantalar ve konaklama hizmetleri": {kalem: lokanta}
+    "Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler": {kalem: kisisel_bakim_cesitli}
+    "Konut ve kira": {rol: kullanilmaz, neden: "kira (il verisi) ve enerji-su ayrı hesaplanır; yalnızca kontrol için kullanılır"}
+    "Alkollü içecekler, tütün ve tütün ürünleri": {rol: kullanilmaz, neden: "normatif sepette yok"}
+    "Sigorta ve finansal hizmetler": {rol: kullanilmaz, neden: "payı küçük (oran 0,02); tek kişi için zorunlu kalem yok; v1 dışı"}
+  referans_paylar_2_dilim_2023_25:      # testte dosyadan yeniden hesaplanan değerle karşılaştırılır (tolerans 0,01 puan)
+    "Gıda ve alkolsüz içecekler": 27.4183
+    "Giyim ve ayakkabı": 4.8383
+    "Mobilya, ev aletleri ve ev bakım hizmetleri": 5.5583
+    "Sağlık": 1.9050
+    "Ulaştırma": 13.5433
+    "Bilgi ve iletişim": 3.7792
+    "Eğlence, spor ve kültür": 1.2458
+    "Eğitim hizmetleri": 0.4275
+    "Lokantalar ve konaklama hizmetleri": 4.3833
+    "Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler": 2.6608
+    "Konut ve kira": 30.3417
+    "Alkollü içecekler, tütün ve tütün ürünleri": 3.3458
+    "Sigorta ve finansal hizmetler": 0.5542
+  alternatif_dilim_duyarlilik:
+    "1.%20 ve 2.%20 ortalaması (sütun 4 ve 6)": {gida_payi: 30.1846, ulasim_orani: 0.3828, konut_orani: 1.0348}
+    "2.%20, 2022-24 (sütun 5)": {gida_payi: 30.0783, ulasim_orani: 0.4725, konut_orani: 0.8787}
+
+  kalemler:
+    - id: giyim
+      ad: "Giyim ve ayakkabı"
+      yontem: gorece
+      hbs_satiri: "Giyim ve ayakkabı"
+      oran: 0.1765
+      bsgp_grubu: "Giyim ve ayakkabı"
+      niyet: "Mevsimlik temel giyim ve ayakkabı yenileme"
+      gerekce: "Tabloda giyim madde fiyatı yok."
+      olcek: kisi_basi
+    - id: ev_esyasi_bakim
+      ad: "Ev eşyası, temizlik ve bakım"
+      yontem: gorece
+      hbs_satiri: "Mobilya, ev aletleri ve ev bakım hizmetleri"
+      oran: 0.2027
+      bsgp_grubu: "Ev eşyası"
+      niyet: "Temizlik malzemeleri, küçük ev eşyası, beyaz eşya ve mobilya yenileme payı (kiralık ev dolu varsayılmaz)"
+      gerekce: "Deterjan ve temizlik ürünleri COICOP'ta bu grubun (ev bakım malzemeleri) içindedir; bu yüzden ayrı 'temizlik' kalemi açılmadı."
+      olcek: hane_basi
+    - id: saglik
+      ad: "Sağlık (cepten)"
+      yontem: gorece
+      hbs_satiri: "Sağlık"
+      oran: 0.0695
+      bsgp_grubu: "Sağlık"
+      niyet: "İlaç katılım payı, ilaç dışı ürünler, diş, gözlük; genel sağlık sigortası zorunlu SGK primiyle karşılanır"
+      gerekce: "Tabloda sağlık madde fiyatı yok."
+      olcek: kisi_basi
+    - id: ulasim
+      ad: "Ulaşım"
+      yontem: gorece       # v1 varsayılanı
+      hbs_satiri: "Ulaştırma"
+      oran: 0.4940
+      bsgp_grubu: "Ulaştırma"
+      uyari: >
+        HBS 'Ulaştırma' payı araç satın alma, yakıt, bakım ve sigortayı içerir (İstanbul'da en düşük dilimde %9,1, 2. dilimde %15,7).
+        Araç sahibi olmayan tek kişi için bu yöntem ULAŞIMI FAZLA GÖSTERİR (üst sınır).
+        Örnek: gıda 6.000 TL ise göreli ulaşım ~2.960 TL; 44 biniş x 25 TL = 1.100 TL.
+      normatif_alternatif:
+        etkin: false
+        binis_sayisi_ay: 44
+        binis_gerekce: "22 iş günü x 2 (git-dön). Görev tanımı 44-50 biniş aralığını verdi; alt değer minimum yaşam ilkesine uyar."
+        tufe_maddesi: null
+        tufe_durumu: "Tabloda şehir içi toplu taşıma maddesi yok; 81 il için tarife derlemesi de bulunamadı (docs/ARASTIRMA.md bölüm 3.4)"
+        gecis_kosulu: "Belediye toplu taşıma tam/öğrenci olmayan abonman ya da biniş tarifesi 81 il için derlenince etkinleştir ve gorece yöntemini kapat"
+      gerekce: "Tabloda ulaşım madde fiyatı (toplu taşıma) yok; akaryakıt maddeleri var ama aracı olmayan kişiye uygulanmaz."
+      olcek: kisi_basi
+    - id: iletisim
+      ad: "İletişim (mobil hat + ev interneti)"
+      yontem: gorece
+      hbs_satiri: "Bilgi ve iletişim"
+      oran: 0.1378
+      bsgp_grubu: "Haberleşme"
+      niyet: "1 mobil hat ve sabit ev interneti"
+      gerekce: "Tabloda iletişim madde fiyatı yok. BSGP 'Haberleşme' ile HBS 'Bilgi ve iletişim' kapsam olarak yaklaşık eşdeğerdir."
+      olcek: karma     # mobil hat kişi başı, internet hane başı
+    - id: sosyal_kultur
+      ad: "Sosyal katılım, kültür, eğlence"
+      yontem: gorece
+      hbs_satiri: "Eğlence, spor ve kültür"
+      oran: 0.0454
+      bsgp_grubu: "Eğlence ve kültür"
+      niyet: "Sinema-müze-spor, kitap, ara sıra sosyal buluşma"
+      gerekce: "Tabloda yok. Payı çok küçük (2. dilimde %1,2); kısıntı yanlılığı sonuçta belirtilmeli."
+      olcek: kisi_basi
+    - id: kisisel_bakim_cesitli
+      ad: "Kişisel bakım ve çeşitli"
+      yontem: gorece
+      hbs_satiri: "Kişisel bakım, sosyal koruma ve çeşitli mal ve hizmetler"
+      oran: 0.0970
+      bsgp_grubu: "Çeşitli mal ve hizmetler"
+      niyet: "Kuaför-berber, hijyen ürünleri, kişisel bakım"
+      gerekce: "Tabloda yok. Sosyal koruma ve çeşitli hizmetler de bu grubun içindedir."
+      olcek: kisi_basi
+    - id: egitim
+      ad: "Eğitim"
+      yontem: sabit_sifir
+      hbs_satiri: "Eğitim hizmetleri"
+      oran: 0.0156          # yalnızca duyarlılık için; v1'de uygulanmaz
+      uygulanan_tutar_tl: 0
+      bsgp_grubu: "Eğitim"
+      gerekce: "Çalışan tek yetişkin için zorunlu eğitim gideri varsayılmaz; devlet okul-üniversite ücretsiz ya da burslu. Açıkça 0. Dahil edilirse gıda_TL'nin %1,6'sı (yaklaşık 100 TL) eklenir."
+      olcek: kisi_basi
+    - id: lokanta
+      ad: "Lokanta ve kafe (dışarıda yeme-içme)"
+      yontem: gorece
+      dahil: false         # v1 varsayılanı: dışarıda; kullanıcı kararı 2026-12-20
+      hbs_satiri: "Lokantalar ve konaklama hizmetleri"
+      oran: 0.1599
+      bsgp_grubu: "Lokanta ve oteller"
+      gerekce: "Kullanıcının kalem listesinde yok; 'minimum' ilkesiyle dışarıda bırakıldı. Dahil edilirse gıda_TL'nin %16'sı eklenir (gıda 6.000 TL ise ~960 TL). Duyarlılık raporunda gösterilmeli."
+      olcek: kisi_basi
+
+# ---------------------------------------------------------------------------------------------
+# 6) BSGP GRUP ADLARI (data/ham/tuik_bsgp_grup.xls başlık satırı, 12 grup, TR=100)
+# ---------------------------------------------------------------------------------------------
+bsgp_gruplari:
+  - "Gıda ve alkolsüz içecekler"
+  - "Alkollü içecekler ve tütün"
+  - "Giyim ve ayakkabı"
+  - "Konut"
+  - "Ev eşyası"
+  - "Sağlık"
+  - "Ulaştırma"
+  - "Haberleşme"
+  - "Eğlence ve kültür"
+  - "Eğitim"
+  - "Lokanta ve oteller"
+  - "Çeşitli mal ve hizmetler"
+bsgp_notu: >
+  Bu adlar dosyadaki sütun başlıklarının Türkçe kısmıdır ('Konut \nRent, water, electricity, gas and other fuels' -> 'Konut').
+  Kod tam eşleşme yerine satır başı Türkçe metni kullanmalıdır. 'Konut' grubu bu sepette HİÇBİR kalemi ölçeklemez (kira il verisiyle, enerji-su ulusal tarifeyle gelir).
+  Ölçekleme: ulusal_tutar x PLI_g(bölge)/100. Bölge->il eşlemesi ARASTIRMA.md bölüm 4.3'te anlatılan yolla yapılır.
+  BSGP en son saha ölçümü 2024'tür; 2025 değerleri 2024'ten taşınmıştır.
+
+# ---------------------------------------------------------------------------------------------
+# 7) FORMÜL ÖZETİ
+# ---------------------------------------------------------------------------------------------
+formul_ozeti: >
+  Net_ihtiyac(il) = [ kira(il) + aidat + elektrik + dogalgaz + su
+                      + gida_TL_ulusal x PLI_gida(il)/100
+                      + Σ_g ( gida_TL_ulusal x oran_g ) x PLI_g(il)/100 ] x 1,05
+  kira(il)  = 50 x TCMB birim kira(il)
+  elektrik  = 132 kWh x TÜFE 'Elektrik'
+  dogalgaz  = gaz_m3(il) x TÜFE 'Doğalgaz'; gaz_m3(il) = taban + isinma_ulusal x (HDD_il/HDD_ref)^b, ağırlıklı ortalaması 48,1 m3 (yontem: sabit_ulusal ise her ilde 48,1)
+  su        = 4,4 m3 x (dış kaynak su fiyatı; şimdilik YOK)
+  gida_TL_ulusal = Σ_i aylik_miktar_i x ulusal_fiyat_i   (ulusal_fiyat_i: dış kaynak; şimdilik YOK)
+
+# ---------------------------------------------------------------------------------------------
+# 8) FİYAT AÇIĞI: TÜFE tablosunda olmayan ve dış kaynak bekleyen kalemler
+# ---------------------------------------------------------------------------------------------
+fiyat_acigi:
+  durum: "AÇIK: gıda_TL, su ve (normatif ulaşım seçilirse) toplu taşıma için resmi madde fiyatı yok."
+  etkilenen:
+    - "tüm gıda kalemleri (30 satır): TÜFE ortalama fiyat tablosunda yok"
+    - "su: tabloda yok"
+    - "toplu taşıma: tabloda yok"
+    - "göreli kalemlerin tamamı (çapa gıda_TL olduğundan)"
+  adaylar:
+    - ad: "Market Fiyatı API (marketfiyati.org.tr)"
+      durum: "Belgelenmemiş, kullanım koşulu belirsiz (docs/ARASTIRMA.md bölüm 3.3); TÜBİTAK BİLGEM'e yazılı izin sorulmalı. Ulusal medyan fiyat alınabilir."
+    - ad: "Elle girilen, tarihli ulusal fiyat tablosu (data/gida_fiyat.csv)"
+      durum: "Kullanıcı ya da başka bir ajan resmi/kurumsal kaynaktan doldurur; her satırda kaynak URL ve tarih zorunlu."
+    - ad: "HBS ulusal TL düzeyi ile kalibrasyon (yalnızca kontrol, hesaba girmez)"
+      durum: >
+        Hane başı aylık harcama 64.104 TL, gıda payı %17,3 (~11.090 TL/hane; ikincil kaynak, TÜİK bülteninden teyit edilmeli).
+        Kişi başı eşdeğere çevirmek için TÜİK hane büyüklüğü gerekir (dosyada yok). Normatif sepet gıda_TL'si bununla aynı mertebede olmalıdır.
+    - ad: "Türk-İş gıda tutarı"
+      durum: "KULLANILMAZ (kullanıcı kararı; yalnızca sonuç karşılaştırması)"
+  gecici_kural: "Fiyat kaynağı bağlanana kadar hesap hata verip durmalı; sessizce 0 ya da tahmini değer yazılmamalı."
+
+kapsam_disi:
+  - "Alkol ve tütün"
+  - "Araç sahipliği (benzin, motorin, LPG, sigorta, bakım)"
+  - "Konut kredisi, DASK dışındaki sigortalar, bankacılık ücretleri"
+  - "Tatil, konaklama"
+  - "Tasarruf, borç ödemesi (beklenmedik gider payı %5 bunun yerini tutmaz)"
+  - "Çocuk, eş, bakmakla yükümlü olunan kişi (v2)"

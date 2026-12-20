@@ -1,0 +1,20 @@
+# gecim81 - dış karşılaştırma değerleri. Bunlar HESABA GİRMEZ; yalnızca karşılaştırma içindir (docs/KARSILASTIRMA.md).
+# Her değerin kaynağı docs/ARASTIRMA.md içindedir (Bölüm 0, 6.2 ve kaynak listesi).
+
+esik_oran: 0.25            # |bizim/dış - 1| bu eşiği aşarsa kalem kalem açıklanır (ARASTIRMA.md 6.2)
+
+turkis:
+  kaynak: "Türk-İş açlık ve yoksulluk sınırı, Kasım 2026 (docs/ARASTIRMA.md 6.2; https://www.bloomberght.com/turk-is-yoksulluk-siniri-128-bin-690-tlye-yukseldi-3796049)"
+  il_plaka: 6              # Ankara
+  donem: "2026-11"
+  bekar_calisan_yasama_maliyeti_tl: 50998.76
+  dort_kisi_yoksulluk_siniri_tl: 128690.42   # 4 kişilik hane, toplam harcama
+  dort_kisi_gida_tl: 39507.96                # 4 kişilik hane mutfak (açlık sınırı), ARASTIRMA.md satır 312
+
+sgk:
+  yil: 2025
+  gun_sayisi: 30           # günlük kazanç x 30 = aylık brüt (görev tanımı)
+
+# TÜİK GYKA (gelir ve yaşam koşulları) bölgesel yoksulluk sınırı: ham dosya data/ham/ içinde yoksa karşılaştırma atlanır.
+gyka:
+  ham_dosya: "tuik_gyka_bolge.xls"

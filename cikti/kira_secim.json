@@ -1,0 +1,30 @@
+{
+  "ceyrek": "2026-3Ç",
+  "secim": {
+    "satis_yok": {
+      "secilen": "AG2",
+      "en_iyi_taban": "B3",
+      "en_iyi_ag": "AG2",
+      "neden": "AutoGluon hem ortanca hem p90 hatada en iyi tabandan daha iyi",
+      "q90": 0.29596516462745637,
+      "iller": [
+        29,
+        30,
+        62,
+        69,
+        75
+      ]
+    },
+    "satis_var": {
+      "secilen": "B3",
+      "en_iyi_taban": "B3",
+      "en_iyi_ag": "AG1",
+      "neden": "AutoGluon ortanca ve p90 hatanın ikisinde birden en iyi tabandan daha iyi değil: AG 0.0467/0.1245 taban 0.0278/0.0961",
+      "q90": 0.09593116556856174,
+      "iller": [
+        12,
+        73
+      ]
+    }
+  }
+}

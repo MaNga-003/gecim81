@@ -1,0 +1,301 @@
+# gecim81 - marketfiyati.org.tr arama ve eşleme kuralları (gecim81/market.py okur)
+#
+# Bu dosya config/sepet.yaml'daki 30 gıda kalemini marketfiyati.org.tr ürün listesine bağlar.
+# TL fiyatı taşımaz; yalnızca "hangi ürün bu kalemin temsilcisidir" kuralları vardır.
+# Birimi (kg, L, adet) config/sepet.yaml belirler; burada tekrar yazılmaz (testle doğrulanır).
+#
+# Düzenli ifade (regex) kuralları
+#   - Başlık, kategori listesi ve desenler aynı biçimde katlanır: Türkçe küçük harf, harf işaretsiz ASCII
+#     ('Süt' -> 'sut', 'İçim' -> 'icim', 'Çiğ' -> 'cig'). Desenleri bu katlanmış biçimde yazın.
+#   - dahil           : ürün başlığında EN AZ BİRİ eşleşmeli (liste boş olamaz).
+#   - haric           : başlıkta HİÇBİRİ eşleşmemeli.
+#   - kategori_dahil  : (isteğe bağlı) kategori listesinde en az biri eşleşmeli (taze ürünlerde işlenmişi ayırır).
+#   - kategori_haric  : (isteğe bağlı) kategori listesinde hiçbiri eşleşmemeli.
+#   - paket           : [en_az, en_cok] paket boyutu (kalemin biriminde: kg, L ya da adet). Dışındaki ürün atılır.
+#   - makul           : [en_az, en_cok] TL/birim. Yalnızca AYRIŞTIRMA HATASI sigortasıdır; dar tutulmaz.
+#   - aramalar        : API'ye gönderilen anahtar kelimeler (her biri ayrı sorgu, sayfalanır).
+#   - max_sayfa       : (isteğe bağlı) bu kalem için sayfa üst sınırı (varsayılan api.max_sayfa).
+#
+# Sepet tanımı (docs/SEPET_YONTEMI.md bölüm 4) "aranacak_madde" der; kurallar onun platformdaki karşılığıdır.
+# Ucuz-pahalı marka yanlılığı ve kapsam sınırları docs/GIDA_FIYATI.md'de anlatılır.
+
+surum: 1
+tarih: "2026-12-20"
+
+api:
+  taban_url: "https://api.marketfiyati.org.tr/api/v2"
+  # Genel (kişisel olmayan) tarayıcı kimliği: config/kaynaklar.yaml ile aynı. E-posta ya da proje adı içermez.
+  kullanici_araci: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+  bekleme_sn: 1.2            # ardışık iki AĞ isteği arasındaki en az süre (görev: >= 1 sn)
+  zaman_asimi_sn: 45
+  deneme_sayisi: 3           # yalnızca bağlantı hatası, 429 ve 5xx için; 4xx (429 hariç) yeniden denenmez
+  geri_cekilme_sn: 6.0       # denemeler arası bekleme (her denemede katlanır)
+  mesafe_km: 10              # il merkezi çevresi; API en yakın 60 şubeyi (zincir başına en çok 10) döndürür
+  sayfa_boyutu: 24           # API bir sayfada en çok 24 ürün verir (size>24 işe yaramaz)
+  max_sayfa: 3               # kalem-arama başına en çok sayfa (3 x 24 = 72 ürün)
+  min_sube: 10               # il merkezinde bundan az şube bulunursa il atlanır ve rapora yazılır
+
+ornekleme:
+  # En az 12 il: büyük-küçük, doğu-batı, kıyı-iç karışık. Plaka: gerekçe.
+  # Mantık: (1) üç büyük metropol, (2) her coğrafi bölgeden en az bir il, (3) doğu-güneydoğu ve küçük illerden
+  # örnek (platformda şube azalır, ucuz-pahalı farkı görünür), (4) il gıda endeksi için kapsam ileride 81'e çıkarılır.
+  iller:
+    34: "İstanbul: en büyük metropol, Marmara"
+    6:  "Ankara: ikinci metropol, İç Anadolu başkenti"
+    35: "İzmir: üçüncü metropol, Ege kıyısı"
+    16: "Bursa: sanayi kenti, Marmara iç"
+    22: "Edirne: kuzeybatı ucu, küçük il"
+    7:  "Antalya: Akdeniz kıyısı, turizm"
+    1:  "Adana: güney, tarım bölgesi"
+    42: "Konya: İç Anadolu, geniş ova"
+    38: "Kayseri: İç Anadolu, orta büyüklük"
+    55: "Samsun: Karadeniz kıyısı"
+    61: "Trabzon: doğu Karadeniz"
+    25: "Erzurum: Doğu Anadolu, soğuk iklim"
+    4:  "Ağrı: en doğudaki küçük il (raporda gösterilecek)"
+    65: "Van: Doğu Anadolu, göl havzası"
+    21: "Diyarbakır: Güneydoğu, büyük il"
+    27: "Gaziantep: Güneydoğu, sanayi ve ticaret"
+  min_il: 10                 # bir kalem ulusal fiyat için en az bu kadar ilde gözlenmeli (yoksa hata)
+
+kalite:
+  max_yas_gun: 7             # fiyat damgası (indexTime) çekim tarihinden bu kadar günden eskiyse atılır
+  api_birim_fiyat_toleransi: 0.02   # kendi hesabımızın birim fiyatı API'nin unitPriceValue'sundan %2'den fazla saparsa atılır
+  gramaj_celiski_toleransi: 0.02    # refinedVolumeOrWeight ile başlıktaki gramaj %2'den fazla ayrışırsa atılır
+  min_gozlem_ulusal: 10      # kalem başına (il, ürün, zincir) gözlemi bundan azsa hata (CSV yazılmaz)
+  zayif_gozlem: 20           # ulusal gözlem bundan azsa detay tablosunda 'zayif' = true (hata değil, uyarı)
+  min_gozlem_il: 3           # il tablosunda 'yeterli' bayrağı için alt sınır
+
+# Taze ürün ortak kuralları (YAML çapaları aşağıda kullanılır)
+_ortak:
+  uretim_kategori_dahil: &uretim_kat ['sebze', 'meyve', 'yesillik', 'turuncgil', 'narenci', 'mevsim', 'kok ', 'soganli', 'patates', 'sogan', 'taze gida']
+  uretim_kategori_haric: &uretim_kat_haric ['dondur', 'donuk', 'konserve', 'salca', 'bebek', 'tursu', 'meyve sulari', 'meyve suyu', 'nektar', 'icecek', 'gazli', 'gazoz', 'kuru meyve', 'cerez', 'kuruyemis', 'cips', 'bisk', 'cikolata', 'kek', 'sos', 'recel', 'puding', 'yogurt', 'diyet', 'atistirmalik']
+  uretim_haric: &uretim_haric ['organik', 'bio\b', 'eko\b', 'suyu', 'nektar', 'aromali', 'gazli', 'cips', 'tursu', 'salca', 'recel', 'puresi', 'konserve', 'icecek', 'kremali', '\bkek\b', '\bbar\b', 'cikolata', 'gofret', '\bsos', 'sirke', 'likor', 'meyveli', 'kurusu', '\bkuru\b', 'dondurulmus', 'donuk', 'hazir', 'corba', 'bebek', 'tohum', 'fide', 'cayi', 'kompost', 'tatli\b']
+
+kalemler:
+  # ------------------------------- süt, yoğurt, peynir -------------------------------
+  sut:
+    aramalar: ['uht süt', 'yarım yağlı süt', 'tam yağlı süt', 'pastörize süt']
+    dahil: ['\bsut\b', '\bicme sutu\b']      # 'Migros %3 Yağlı UHT İçme Sütü' gibi 'Sütü' biçimini de yakalar
+    haric: ['yagsiz', '\b0[.,][0-5]\s*yagli', 'cocuk', 'bebek', 'devam', 'growing', 'aromali', 'cilek', '\bmuz', 'kakao', 'cikolat', 'karamel', 'vanilya', 'findik', 'laktoz', 'organik', 'bitkisel', 'badem', 'yulaf', 'soya', 'pirinc', 'hindistan', 'barista', 'protein', 'kefir', 'sutlac', 'krema', '\btoz\b', 'kondanse', 'yogunlas', 'kahve', 'salep', 'mama', 'ayran', 'seftali', 'kayisi', '\bbal\b', 'hurma', 'latte']
+    kategori_haric: ['aromali', 'bitkisel', 'bebek', 'cocuk', 'devam', 'laktozsuz', 'organik', 'protein']
+    paket: [0.95, 1.05]        # 1 L tek paket; 4x1 L ve 6x180 mL gibi çoklu paketler toplu indirim taşıdığı için dışarıda
+    makul: [20, 300]
+  yogurt:
+    aramalar: ['yoğurt', 'tam yağlı yoğurt', 'kase yoğurt', 'kova yoğurt']
+    dahil: ['\byogurt\b']
+    haric: ['meyveli', 'aromali', 'cilek', 'ananas', 'vanilya', 'kayisi', 'seftali', 'muz\b', '\bbal\b', 'laktoz', 'organik', 'probiyotik', 'activia', 'cocuk', 'disney', 'suzme', 'cirpilmis', 'tava', 'maya', 'ayran', 'cacik', 'icecek', 'kefir', 'dondurma', 'yogurtlu', 'sos', 'bebek', 'bitkisel', 'hindistan', 'granola', 'bowl', 'puding', 'protein', 'mayasi', 'tulum', 'light', 'yagsiz', 'kaymakli', 'babymix', 'sarimsak']
+    paket: [0.4, 3.0]
+    makul: [30, 400]
+  beyaz_peynir:
+    aramalar: ['beyaz peynir']
+    dahil: ['beyaz peynir']
+    haric: ['keci', 'koyun', 'manda', 'tulum', 'krem', 'otlu', 'dilim', 'rendelen', '\blor\b', 'cokelek', 'organik', 'laktoz', 'light', 'diyet', 'az yagli', 'yagsiz', 'eritme', 'cesnili', 'biberli', 'zeytinli', 'sarimsak', 'ceviz', 'baharat', 'ezme', 'sosisli', 'kasarli', 'tereyag', 'surme', 'surmeli', 'peynirli', 'probiyotik', 'ezine']
+    paket: [0.3, 1.5]
+    makul: [100, 1200]
+  # ------------------------------- et grubu -------------------------------
+  yumurta:
+    aramalar: ['yumurta']
+    max_sayfa: 4
+    dahil: ['\byumurta\b']
+    haric: ['organik', 'gezen', 'bildircin', 'ozel', 'omega', 'kafessiz', 'serbest', 'haslanmis', 'katki', 'yumurtali', 'makarna', 'sos', '\btoz\b', 'beyazi', 'sarisi', 'rulo', 'kek', 'bio\b', 'eko\b', 'ortaya', 'dev\b', 'pisirilmis', 'omlet', 'boyali', 'bayram', 'cikolat', 'surpriz', 'kinder', 'oyuncak', 'kremali', '\btoy', 'sakiz', 'latex', 'saklama', 'sunger', 'kanky', 'free ?range', 'acik havada', 'yemlenen', 'hello kitty', 'disney']
+    paket: [10, 30]          # adet; 6'lı ve 9'lu paketler pahalı gelir, 10-30 adet normal alım
+    makul: [1.0, 25]
+  balik:
+    aramalar: ['hamsi', 'istavrit', 'palamut', 'sardalya', 'uskumru', 'alabalık', 'mezgit']   # sepet.yaml: hamsi, istavrit, palamut gibi yaygın ve ucuz tür
+    dahil: ['\b(hamsi|istavrit|palamut|sardalya|uskumru|alabalik|mezgit|kefal|izmarit|kolyoz)\b']   # çipura, levrek, somon gibi pahalı türler dışarıda
+    haric: ['fileto', 'dilim', 'steak', 'fume', 'konserve', 'kroket', 'pane', 'citir', 'sarma', 'zeytinli', 'salamura', 'ezme', 'sos', 'marine', 'kofte', 'pirzola', 'carpaccio', 'hazir', 'kavanoz', 'somon', '\bton\b', 'karides', 'kalamar', 'midye', 'surimi', 'tava', 'izgara', 'sut\b', 'balik yagi', 'omega', 'yem', 'mama', 'baharat', 'cips', 'yagi\b', 'pilic', 'tavuk', 'pastirma', 'temizlenmis', 'dondur', 'donuk']   # sepet: temizlenmemiş, taze
+    paket: [0.3, 2.0]
+    makul: [60, 1500]
+  kirmizi_et:
+    aramalar: ['dana kıyma', 'dana kuşbaşı']
+    dahil: ['\b(kiyma|kusbasi)\b']
+    haric: ['tavuk', 'pilic', 'hindi', 'kuzu', 'koyun', 'kofte', 'sucuk', 'burger', 'hamburger', 'soslu', 'baharat', 'pide', 'manti', 'kokorec', 'kavurma', 'lahmacun', 'sosisli', 'hazir', 'marine', 'doner', 'eriste', 'borek', 'kroket', 'corba', 'dolma', 'sarma', 'cig kofte', 'mantar', 'tavasi', 'kebap', 'karisik', 'kuzu']
+    paket: [0.3, 1.2]
+    makul: [200, 2500]
+  tavuk:
+    aramalar: ['bütün piliç', 'tavuk but', 'piliç but', 'piliç baget']
+    dahil: ['butun pilic', 'butun tavuk', '\bbut\b', '\bbaget\b', 'pilic but', 'tavuk but']
+    haric: ['soslu', 'marine', 'baharat', 'kekik', 'citir', 'pane', 'nugget', 'snitzel', 'sinitzel', 'kofte', 'doner', 'kanat', 'gogus', 'fileto', 'bonfile', 'kiyma', 'haslanmis', 'pismis', 'dilimli', 'hazir', 'kuzu', 'hindi', 'izgara', 'barbeku', 'tava\b', 'kusbasi', 'sis\b', 'kemiksiz', 'organik', 'kas\b', 'ciger', 'yurek', 'taban', 'ayak', 'boyun', 'pirzola', 'cerez', 'kroket', 'donuk', 'dondur', 'iqf']   # sepet: taze
+    paket: [0.8, 3.0]
+    makul: [40, 600]
+  # ------------------------------- kuru baklagil -------------------------------
+  kuru_fasulye:
+    aramalar: ['kuru fasulye']
+    dahil: ['\bfasulye\b']
+    haric: ['konserve', 'haslanmis', 'pismis', 'hazir', 'yemek', 'salata', 'piyaz', 'taze', 'yesil', 'borulce', 'ezme', 'organik', 'zeytinyagli', '\bunu\b', 'etli', 'pilav', 'tavuk', 'sebzeli', 'sos', 'battal', 'seker fasulye', 'royal', 'ispir', 'gurme', 'bombay', 'siyah', 'tereyagli']
+    paket: [0.5, 5.0]
+    makul: [20, 1000]
+  nohut:
+    aramalar: ['nohut']
+    dahil: ['\bnohut\b']
+    haric: ['cips', 'cerez', 'kavrulmus', 'leblebi', 'haslanmis', 'konserve', 'hazir', 'humus', 'hummus', '\bunu?\b', 'ezme', 'bebek', 'snack', 'atistirmalik', 'cikolata', 'sebzeli', 'organik', 'yemek', 'salata', 'pismis', 'cubuk', 'baharat', 'tuzlu', 'sos', 'royal', 'gurme', 'glutensiz']
+    paket: [0.5, 5.0]
+    makul: [20, 1000]
+  mercimek:
+    aramalar: ['kırmızı mercimek']
+    dahil: ['\bmercimek\b']
+    haric: ['yesil', 'siyah', 'sari', 'kahverengi', 'corba', 'cips', 'organik', 'haslanmis', 'hazir', 'makarna', '\bunu?\b', 'ezme', 'kofte', 'konserve', 'atistirmalik', 'snack', 'sebzeli', 'baharat', 'pismis', 'royal', 'gurme', 'glutensiz']
+    paket: [0.5, 5.0]
+    makul: [20, 1000]
+  # ------------------------------- kuruyemiş -------------------------------
+  kuruyemis:
+    aramalar: ['fındık içi']
+    dahil: ['findik ici', '\bic findik', 'findik ic\b']
+    haric: ['ezme', 'krema', 'cikolata', 'kaplamali', 'drajeli', 'tuzlu', '\bbal\b', 'yagi\b', '\bunu\b', '\bsut\b', 'karisik', 'baharatli', 'badem', 'ceviz', 'antep', 'organik', 'kabuklu', 'tarcin', 'kakao', 'granola', 'bar\b', 'cubuk', 'dilimli', 'toz', 'kavrulmus', 'kiyilmis']   # sepet: çiğ fındık içi
+    paket: [0.09, 1.2]
+    makul: [200, 4000]
+  # ------------------------------- ekmek ve tahıl -------------------------------
+  ekmek:
+    aramalar: ['ekmek', 'somun ekmek', 'tost ekmeği', 'dilimli ekmek']
+    dahil: ['\bekmek\b', '\bekmegi\b']
+    haric: ['cavdar', 'tam bugday', 'tahil', 'kepek', 'gluten', 'protein', 'diyet', 'baget', 'galeta', 'lavas', 'tortilla', 'yufka', 'hamburger', 'hot ?dog', 'sandvic', 'pide\b', 'simit', 'brioche', 'kruvasan', 'susam', 'musli', 'corek', '\bkek\b', 'panko', 'kizartma', 'kirinti', 'bazlama', 'misir', 'yulaf', 'aci\b', 'sarimsakli', 'kurusu', 'bruschetta', 'cips', 'cubugu', 'atistirmalik', 'artizan', 'eksi maya', 'hashas', 'sac ekmek', 'gobit', 'kuru domates', 'zeytinli', 'peynirli', 'fesleg', 'ceviz', 'findik', 'uzum', 'kakao', 'nane', 'tatli', 'organik', 'vegan', 'donuk', 'dondur', 'pisirilmemis', 'hamur', 'tava ekmeg', 'cekirdek', 'mantar', 'rustik', 'light', 'hafif', 'karabugday', 'siyez', 'burger', 'kanepe', 'tombul', '\bacma\b', 'zeytinyagli', 'kasar', 'sucuk', 'kofte', 'pogaca', 'peksimet', 'sutlu', '\bpuf\b']
+    kategori_haric: ['galeta', 'lavas', 'tortilla', 'yufka', 'sandvic', 'donuk', 'dondur', 'glutensiz', 'diyet', 'cavdar', 'tam bugday', 'tahil']
+    paket: [0.2, 1.0]
+    makul: [30, 500]
+    # Platformda taze fırın ya da halk ekmeği yok; yalnızca paketli dilimli ekmek var (sepet 'halk ekmeği ya da fırın' der).
+    # data/gida_fiyat.csv 'kaynak' sütununa eklenir (hesabı değiştirmez); alt sınır senaryosu docs/GIDA_FIYATI.md'de.
+    kaynak_notu: "yalnızca paketli dilimli tost ekmeği; halk ekmeği ya da fırın değil, yukarı yanlı"
+  pirinc:
+    aramalar: ['pirinç', 'baldo pirinç', 'osmancık pirinç']
+    dahil: ['\bpirinc\b']
+    haric: ['unu', 'cips', 'patlagi', 'galeta', 'gofret', 'cikolata', 'kek', 'biskuvi', 'basmati', 'jasmin', 'yasemin', 'esmer', 'kirmizi', 'organik', 'siyah', 'vahsi', 'sutlac', 'hazir', 'pilav', 'kasik', 'torba', 'poset', 'pisirme', 'haslama', 'corba', 'sirke', 'makarna', 'eriste', 'krema', 'makine', 'sut\b', 'sehriye', 'kirigi', 'kirik', 'glutensiz', 'bebek', 'sarma', 'tatli', 'lapa', 'gevregi', 'gevrek', 'mama', 'ekmek', 'cubuk', 'atistirmalik', 'ezme', 'pudra']
+    paket: [0.9, 5.0]
+    makul: [30, 600]
+  bulgur:
+    aramalar: ['bulgur', 'pilavlık bulgur']
+    dahil: ['\bbulgur\b']
+    haric: ['kofte', 'glutensiz', 'organik', 'hazir', 'konserve', 'pilav\b(?!lik)', 'yemek', 'mercimek', 'bulgurlu', 'sebzeli', 'salata', 'cips', 'bebek', 'corba', '\bbar\b', 'ekmek', 'cubuk', 'makarna', 'sos', 'siyez', 'firik', '\bfit\b', 'gurme', 'nohutlu', 'chiali', 'grec', 'domatesli', 'biberli', 'sehriyeli']
+    paket: [0.9, 5.0]
+    makul: [15, 400]
+  makarna:
+    aramalar: ['makarna', 'burgu makarna', 'spagetti', 'penne makarna']
+    dahil: ['makarna', 'spagetti', 'spaghetti']
+    haric: ['manti', 'eriste', 'sehriye', 'hazir', 'sebzeli', '\bsos', 'peynirli', '\bton\b', 'glutensiz', 'tam bugday', 'tam tahil', 'yulaf', 'nohut', 'mercimek', 'protein', 'organik', 'kase', 'bardak', '\bcup\b', 'noodle', 'instant', 'yumurtali', 'corbalik', 'gnocchi', 'lazanya', 'ravioli', 'tortellini', 'taze', 'dondur', 'donuk', 'kurusu', 'salata', 'bebek', 'cocuk', 'sekilli', 'ispanakli', 'domatesli', 'bolonez', 'pizza', 'sutlu', 'renkli', 'kinoa', 'pirinc', 'misir', 'karabuga', 'arpa', 'cavdar', 'bio\b', 'integrale', '\bn\s?\d{2,3}\b', 'garofalo', 'molisana']
+    paket: [0.4, 1.0]
+    makul: [15, 400]
+  # ------------------------------- sebze -------------------------------
+  marul:
+    aramalar: ['marul 1 kg', 'ıspanak 1 kg', 'marul']
+    dahil: ['\bmarul\b', '\bispanak\b']
+    haric: *uretim_haric
+    kategori_dahil: *uretim_kat
+    kategori_haric: *uretim_kat_haric
+    paket: [0.3, 3.0]
+    makul: [10, 500]
+    # Platform marulu 'Marul 1 Adet' diye BAŞ olarak satar (kg fiyatı yok; kg'lı ürün yalnız ıspanak 1 kg, 3 ilde 4 gözlem).
+    # Baş ağırlığı için resmi bir kaynak BULUNAMADI (Migros ürün sayfası ve Tarım Bakanlığı marul broşürü ağırlık vermiyor).
+    # Tek dayanak: yemek.com tarifi 'yarım demet marul = 150 g' (https://yemek.com/marul-kac-kalori/) -> baş ~ 0,30 kg.
+    # Bu bir VARSAYIMDIR (Ö, zayıf); marul kalemi gözlem değil varsayım içerir. docs/GIDA_FIYATI.md 'Kalem duyarlılığı'
+    # tablosu +-%30 baş ağırlığını ve ıspanak (kg'lı gözlem) senaryosunu gösterir.
+    adet_kg: 0.30
+    # data/gida_fiyat.csv 'kaynak' sütununa eklenir (hesabı değiştirmez): varsayım etiketi.
+    kaynak_notu: "VARSAYIM: kg fiyatı gözlem değil; adetli marul ürünleri baş ağırlığı 0,30 kg varsayımıyla (resmi kaynak yok) kg'a çevrildi"
+  salatalik:
+    aramalar: ['salatalık 1 kg']
+    dahil: ['\bsalatalik\b']
+    haric: *uretim_haric
+    kategori_dahil: *uretim_kat
+    kategori_haric: *uretim_kat_haric
+    paket: [0.3, 5.0]
+    makul: [5, 500]
+  yesil_biber:
+    aramalar: ['sivri biber', 'yeşil biber', 'dolmalık biber', 'çarliston biber']
+    dahil: ['\bbiber\b']
+    haric: ['kirmizi', 'aci\b', 'kapya', 'renkli', 'sari\b', 'turuncu', 'tozu', '\bpul\b', 'isot', 'karabiber', 'kavrulmus', 'dolma\b(?!lik)', 'kuru', 'rendelen', 'ezme', 'tarator', 'salca', 'beyaz', 'mor', 'siyah', 'baharat', 'sos']
+    kategori_dahil: *uretim_kat
+    kategori_haric: *uretim_kat_haric
+    paket: [0.3, 5.0]
+    makul: [10, 800]
+  domates:
+    aramalar: ['domates 1 kg', 'domates 500 gr']
+    dahil: ['\bdomates\b']
+    haric: ['kokteyl', 'cherry', 'kiraz', 'atistirmalik', 'organik', 'eko\b', 'bio\b', 'salca', 'rende', 'puresi', 'kurusu', '\bkuru\b', 'corba', 'sos', 'konserve', 'sebzeli', 'peynir', 'ketcap', 'turs', 'tohum', 'fide', 'dolgu']
+    kategori_dahil: *uretim_kat
+    kategori_haric: *uretim_kat_haric
+    paket: [0.3, 5.0]
+    makul: [5, 500]
+  havuc:
+    aramalar: ['havuç 1 kg', 'havuç']
+    dahil: ['\bhavuc\b']
+    haric: *uretim_haric
+    kategori_dahil: *uretim_kat
+    kategori_haric: *uretim_kat_haric
+    paket: [0.3, 5.0]
+    makul: [5, 400]
+  kuru_sogan:
+    aramalar: ['soğan', 'kuru soğan']
+    dahil: ['\bsogan\b']
+    haric: ['taze', 'arpacik', 'gumus', '\bmor\b', 'kirmizi', 'kizarmis', 'kizartma', 'halkasi', 'yesil', 'sarimsak', 'soslu', 'salca', 'organik', 'bio\b', 'eko\b', 'turs', 'corba', 'kurusu', 'tozu', 'cips']
+    kategori_dahil: *uretim_kat
+    kategori_haric: *uretim_kat_haric
+    paket: [0.3, 10.0]
+    makul: [5, 300]
+  lahana:
+    aramalar: ['lahana', 'beyaz lahana']
+    dahil: ['\blahana\b']
+    haric: ['kirmizi', '\bmor\b', 'turs', 'bruksel', 'karnabahar', 'dolma', 'sarma', 'konserve', 'yapragi', 'kurusu', 'salata', 'corba', 'rendelen', 'organik', 'bio\b', 'eko\b', 'dondur', 'donuk']
+    kategori_dahil: *uretim_kat
+    kategori_haric: *uretim_kat_haric
+    paket: [0.3, 10.0]
+    makul: [5, 300]
+  patates:
+    aramalar: ['patates 1 kg', 'patates']
+    dahil: ['\bpatates\b']
+    haric: ['tatli', 'cips', 'puresi', 'kroket', 'corba', 'baby', 'bebek', 'cubuk', 'dilim', 'hazir', 'salata', 'tohum', 'iskender', 'organik', 'bio\b', 'eko\b', 'dondur', 'donuk', 'kizarmis', 'haslanmis', 'soyulmus', 'rosti', 'kofte', 'borek', 'mini']
+    kategori_dahil: *uretim_kat
+    kategori_haric: *uretim_kat_haric
+    paket: [0.3, 10.0]
+    makul: [5, 300]
+  # ------------------------------- meyve -------------------------------
+  elma:
+    aramalar: ['elma 1 kg', 'elma']
+    dahil: ['\belma\b']
+    haric: *uretim_haric
+    kategori_dahil: *uretim_kat
+    kategori_haric: *uretim_kat_haric
+    paket: [0.3, 5.0]
+    makul: [5, 400]
+  portakal:
+    aramalar: ['portakal 1 kg', 'mandalina']
+    dahil: ['\bportakal\b', '\bmandalina\b']
+    haric: *uretim_haric
+    kategori_dahil: *uretim_kat
+    kategori_haric: *uretim_kat_haric
+    paket: [0.3, 5.0]
+    makul: [5, 400]
+  muz:
+    aramalar: ['muz 1 kg', 'yerli muz', 'ithal muz']
+    dahil: ['\bmuz\b']
+    haric: *uretim_haric
+    kategori_dahil: *uretim_kat
+    kategori_haric: *uretim_kat_haric
+    paket: [0.3, 5.0]
+    makul: [10, 500]
+  # ------------------------------- yağ, şeker, çay -------------------------------
+  aycicek_yagi:
+    aramalar: ['ayçiçek yağı']
+    dahil: ['\baycicek\b', '\bayciceg']
+    haric: ['zeytin', 'misir', 'findik', 'kanola', 'soya', 'susam', 'aromali', 'sprey', 'organik', 'soguk', 'margarin', 'tereyag', 'mayonez', 'cips', '\bsos', 'tuzlu', 'cekirdek', 'kuruyemis', 'ton\b', 'sardalya', 'konserve']
+    paket: [0.9, 5.5]
+    makul: [30, 600]
+  zeytinyagi:
+    aramalar: ['zeytinyağı', 'sızma zeytinyağı', 'natürel sızma zeytinyağı']
+    dahil: ['\bsizma\b', 'naturel', 'extra virgin', 'ekstra virgin', 'ekstra natural']
+    haric: ['sabun', 'mendil', 'galeta', 'sprey', 'aromali', 'losyon', 'sampuan', 'krem\b', 'ezme', 'organik', 'bio\b', 'eko\b', 'zeytin\b(?!yag)', 'cekirdek', 'tursu', 'salamura', 'kozmetik', 'parfum', 'cilt', 'vucut', 'sac\b', 'ayvalik zeytin\b', 'dolgu', 'erken hasat', 'erkence', 'soguk sikim', 'tas baski', 'premium', 'gurme', 'butik', 'ozel seri', 'limited', 'zeytin yagi (?=.*sabun)']
+    kategori_haric: ['sabun', 'mendil', 'kozmetik', 'kisisel bakim', 'cilt', 'sac bakim']
+    paket: [0.45, 5.5]
+    makul: [100, 1500]
+  seker:
+    aramalar: ['toz şeker']
+    dahil: ['toz seker']
+    haric: ['esmer', 'pudra', '\bkup\b', 'hindistan', 'vanilya', 'aromali', 'diyet', 'stevia', 'tatlandirici', 'organik', 'sekerleme', 'pamuk', 'kahverengi', 'hurma', 'agave', 'stick', '\d+''?lu']
+    paket: [0.9, 5.5]
+    makul: [20, 300]
+  cay:
+    aramalar: ['siyah çay', 'dökme çay']
+    dahil: ['\bcay\b']
+    haric: ['poset', 'bardak', 'demlik', 'organik', 'earl', 'bergamot', 'yesil', 'bitki', 'ihlamur', 'papatya', 'aromali', 'meyve', 'limonlu', 'ice ?tea', 'buzlu', '\bozu\b', 'ekstre', 'hazir', 'kapsul', 'kusu\b', 'seker', 'tarcin', 'zencefil', 'ada cayi', 'kis cayi', 'karisik', 'beyaz', 'cantasi', 'kadeh', 'espresso', 'matcha', 'cay makinesi', 'ceylon', '\bopa\b', '\bopp\b', 'ahmad', 'english', 'seylan', 'darjeeling', 'assam']
+    kategori_dahil: ['dokme', 'siyah cay']
+    paket: [0.4, 2.1]
+    makul: [80, 1500]

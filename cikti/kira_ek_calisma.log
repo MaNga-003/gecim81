@@ -1,0 +1,40 @@
+  iç içe AG2 satis_yok dış kat 0 ...
+  iç içe AG2 satis_yok dış kat 1 ...
+  iç içe AG2 satis_yok dış kat 2 ...
+  iç içe AG2 satis_yok dış kat 3 ...
+  iç içe AG2 satis_yok dış kat 4 ...
+  iç içe AG2 satis_yok dış kat 5 ...
+  iç içe AG2 satis_yok dış kat 6 ...
+  iç içe AG2 satis_yok dış kat 7 ...
+  iç içe AG2 satis_yok dış kat 8 ...
+  iç içe AG2 satis_yok dış kat 9 ...
+il-bırakmalı iç içe
+                 kapsama   n  yari_genislik
+senaryo   model                            
+satis_var B0          67  74          0.511
+          B1          67  74          0.352
+          B2          67  74          0.108
+          B3          67  74          0.104
+satis_yok B0          67  74          0.511
+          B1          67  74          0.352
+          B3          66  74          0.305
+10x5 kat iç içe
+                 kapsama   n  yari_genislik
+senaryo   model                            
+satis_var B0          68  74          0.535
+          B1          69  74          0.448
+          B2          68  74          0.124
+          B3          68  74          0.110
+satis_yok AG2         68  74          0.413
+          B0          68  74          0.535
+          B1          69  74          0.448
+          B3          69  74          0.328
+       il  tahmin  alt90  ust90         model bolge                          komsu_iller           komsu_kiralar  komsu_min  komsu_ortanca  komsu_max  oran_ortanca  bolge_ici  aralik_komsu_ortancayi_kapsar
+   Bingöl  166.69 151.44 183.47  B3_satis_var  TRB1                      Elazığ, Malatya                144, 138     138.50         141.00     143.50          1.18      False                          False
+Gümüşhane  164.53 122.38 221.20 AG2_satis_yok  TR90 Artvin, Giresun, Ordu, Rize, Trabzon 171, 167, 197, 200, 177     167.00         176.99     200.00          0.93      False                           True
+  Hakkari  124.51  92.61 167.40 AG2_satis_yok  TRB2                     Bitlis, Muş, Van           125, 119, 177     119.23         125.00     176.74          1.00       True                           True
+  Tunceli  196.23 145.96 263.81 AG2_satis_yok  TRB1                      Elazığ, Malatya                144, 138     138.50         141.00     143.50          1.39      False                          False
+  Bayburt  160.85 119.64 216.25 AG2_satis_yok  TRA1                    Erzincan, Erzurum                173, 151     151.00         162.00     173.00          0.99       True                           True
+   Şırnak  138.10 125.46 152.00  B3_satis_var  TRC3                Mardin, Siirt, Batman           116, 139, 155     115.50         138.89     155.00          0.99       True                           True
+  Ardahan  159.84 118.89 214.90 AG2_satis_yok  TRA2                    Ağrı, Kars, Iğdır           111, 143, 153     111.10         142.86     152.83          1.12      False                           True
+Seçilen: {'satis_yok': 'AG2', 'satis_var': 'B3'}

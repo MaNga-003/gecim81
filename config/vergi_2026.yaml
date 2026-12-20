@@ -1,0 +1,47 @@
+# 2026 ücretli çalışan vergi ve SGK parametreleri (brütleştirme için).
+# Kaynak: docs/ARASTIRMA.md Bölüm 2.4 (ÇSGB, EY asgari ücret notu, EY gelir vergisi sirküleri, SGK oran tablosu).
+# 2027 parametreleri BURAYA YAZILMAZ: yeni yıl için ayrı dosya (vergi_2027.yaml) açılır, kod yılı dosya adından seçer.
+
+yil: 2026
+
+asgari_ucret:
+  brut_aylik: 33030.00        # ÇSGB; kaynak: docs/ARASTIRMA.md 2.4
+  net_aylik_resmi: 28075.50   # yalnızca karşılaştırma/test içindir, hesaba GİRMEZ (33.030 x 0,85 ile sağlandı)
+
+sgk_isci:
+  sgk_orani: 0.14             # malullük-yaşlılık-ölüm + hastalık işçi payı
+  issizlik_orani: 0.01
+  tavan_aylik: 297270.00      # brüt asgari ücretin 9 katı (33.030 x 9); tavan üstü kazançtan prim kesilmez
+
+sgk_isveren:
+  # Varsayılan: imalat dışı teşvikli (5 puanlık hazine desteği) %21,75. Kaynak: SGK oran tablosu (2.4).
+  varsayilan_oran: 0.2175
+  tesviksiz_oran: 0.2375
+  imalat_oran: 0.1875
+
+gelir_vergisi:
+  # Ücret gelir vergisi tarifesi, KÜMÜLATİF yıllık matrah üzerinden. ust_sinir: dilimin üst sınırı (TL).
+  dilimler:
+    - {ust_sinir: 190000,  oran: 0.15}
+    - {ust_sinir: 400000,  oran: 0.20}
+    - {ust_sinir: 1500000, oran: 0.27}
+    - {ust_sinir: 5300000, oran: 0.35}
+    - {ust_sinir: null,    oran: 0.40}   # 5,3 milyon TL üstü
+
+damga_vergisi:
+  oran: 0.00759               # binde 7,59; matrah brüt ücret (SGK tavanından etkilenmez)
+
+asgari_ucret_istisnasi:
+  # Asgari ücretin kendi matrahına düşen gelir vergisi ve damga vergisi, ücretlinin vergisinden düşülür.
+  # Gelir vergisi istisnası kümülatiftir: asgari ücretin kümülatif matrahının vergisinden önceki aya kadar
+  # olan kısım çıkarılarak ay ay hesaplanır; asgari ücretin matrahı yılın ikinci yarısında %20 dilime girdiği
+  # için istisna Temmuz'dan sonra büyür. İstisna, çalışanın o ayki vergisini aşamaz.
+  # Doğrulama değerleri (Ocak, EY): gelir vergisi 4.211,33 TL; damga vergisi 250,70 TL.
+  ocak_gelir_vergisi_istisnasi_ey: 4211.33
+  ocak_damga_vergisi_istisnasi_ey: 250.70
+
+# Araştırma raporundaki örnek (kendi hesabımız; bordro yazılımıyla karşılaştırılmadı), yalnızca test için.
+dogrulama:
+  brut_50000_ocak_net: 40207.52
+  brut_50000_aralik_net: 36511.30
+  brut_50000_yillik_ortalama_net: 38844.63

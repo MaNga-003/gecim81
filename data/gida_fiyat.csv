@@ -1,0 +1,32 @@
+id,fiyat_tl,birim,kaynak,tarih
+sut,65.95,L,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+yogurt,89.2,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+beyaz_peynir,349.0,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+yumurta,7.0,adet,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+balik,269.9,kg,"marketfiyati.org.tr API, ortanca, 11 ilden",2026-12-20
+kirmizi_et,697.5,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+tavuk,149.95,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+kuru_fasulye,99.95,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+nohut,99.0,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+mercimek,89.5,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+kuruyemis,993.3333,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+ekmek,198.9362,kg,"marketfiyati.org.tr API, ortanca, 16 ilden; yalnızca paketli dilimli tost ekmeği; halk ekmeği ya da fırın değil, yukarı yanlı",2026-12-20
+pirinc,99.975,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+bulgur,45.0,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+makarna,59.5,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+marul,319.6667,kg,"marketfiyati.org.tr API, ortanca, 15 ilden; VARSAYIM: kg fiyatı gözlem değil; adetli marul ürünleri baş ağırlığı 0,30 kg varsayımıyla (resmi kaynak yok) kg'a çevrildi",2026-12-20
+salatalik,119.0,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+yesil_biber,109.0,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+domates,89.725,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+havuc,49.9,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+kuru_sogan,35.9,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+lahana,29.9,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+patates,35.0,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+elma,69.0,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+portakal,34.9,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+muz,104.0,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+aycicek_yagi,109.5,L,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+zeytinyagi,369.355,L,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+seker,53.3167,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+cay,358.0,kg,"marketfiyati.org.tr API, ortanca, 16 ilden",2026-12-20
+su,64.6363,m3,"büyükşehir belediyeleri resmi su tarifeleri (config/su_tarifeleri.yaml), ilk kademe konut su+atıksu KDV dahil, ortanca, 8 belediyeden",2026-12-20

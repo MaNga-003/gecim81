@@ -1,0 +1,30 @@
+{
+  "last_session": {
+    "tarih": "2026-12-20",
+    "durum": "İl bazında ısınma tamam (us_hdd, b=0,35; Muğla istisnası sınamayı geçmedi). Ortanca net 28.722, asgari ücret üstü 50/81, Türk-İş oranı 0,647 (xfail). Çalışan iş yok.",
+    "bitenler": [
+      "docs/ARASTIRMA.md",
+      "veri, indirici, vergi, sepet, kira, market, hesapla, karsilastir, duyarlilik modülleri",
+      "cikti/maas_81_il.csv ve .xlsx",
+      "il bazında ısınma (docs/ISINMA_YONTEMI.md)",
+      "testler: 442 geçti, 1 atlandı, 1 xfail (Türk-İş eşiği)"
+    ],
+    "kararlar": {
+      "kim": "tek kişi; hane sonraki sürüm",
+      "ev": "1+1, yaklaşık 50 m2, yeni kiracı; hane sürümünde ev seçmeli ya da kişi sayısına göre otomatik",
+      "optimum": "insanca yaşamaya yetecek minimum maaş, çekilen ham veriden hesaplanır",
+      "ml": "Kullanıcı AutoGluon istiyor. Görüş: uygun, ama yalnızca eksik girdileri (kira) tahmin etmede; taban çizgilerini geçmeli",
+      "dogrulama": "sonuç TÜİK, Türk-İş vb. benzer çıktılarla karşılaştırılacak; bu rakamlar eğitime/hesaba girmez",
+      "ticari": false,
+      "alt_ajan_modeli": "tüm alt ajanlar sonnet (model: sonnet açıkça verilir)",
+      "gida_fiyati": "marketfiyati.org.tr API (kullanıcı onayı 2026-12-20); TÜİK ortalama fiyat tablosunda yalnız 6 enerji/yakıt maddesi var",
+      "sepet_kapsami": "lokanta, aidat, eğitim sepete eklenmez (kullanıcı, 2026-12-20)",
+      "ulasim": "toplu taşıma yöntemine geçilmez, HBS payı kalır (kullanıcı, 2026-12-20)"
+    },
+    "siradaki_adimlar": [
+      "onay bekliyor: küçük daire m² kira düzeltmesi (önce kaynak araması)",
+      "alt ajanlara: istekten ÖNCE robots.txt kontrolü, deneme istekleri dahil"
+    ],
+    "workflow_script": "C:/Users/burak/.claude/projects/C--Users-burak-Desktop-gecim81/257521b0-c2db-4730-be75-34a6774afb2a/workflows/scripts/gecim81-isinma-wf_97137f9e-e99.js"
+  }
+}

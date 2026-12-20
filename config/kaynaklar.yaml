@@ -1,0 +1,219 @@
+# Ham veri kaynakları: gecim81/indir.py bu dosyayı okur.
+# Her kaynak data/ham/<hedef> dosyasına karşılık gelir; ad, hedef dosya adı ve içerik türü
+# data/ham/ içindeki mevcut dosyalarla aynıdır. Bağlantı tanımları docs/ARASTIRMA.md sonundaki
+# köprü listesinden (TÜİK tablo kimlikleri, TCMB portlet kimlikleri, SGK zip, HDX) alınmıştır.
+#
+# Yöntemler:
+#   dogrudan    : url'ye GET, dosya olduğu gibi kaydedilir.
+#   zip_icinden : url'den zip indirilir, adı zip_uye_deseni (regex, büyük/küçük harf duyarsız)
+#                 ile eşleşen TEK üye çıkarılıp hedef olarak kaydedilir.
+#   hdx_ckan    : HDX CKAN API'sinden (package_show) paket kaynakları okunur, adı kaynak_adi olan
+#                 kaynağın download_url'si indirilir; API yanıt vermezse yedek_url denenir.
+#   tcmb_evds   : TCMB EVDS il serisi. Anahtarsız yol: portlet meta (url) GET ile seri kodları
+#                 alınır, veri_url'ye POST ile veri çekilir. EVDS_API_KEY ortam değişkeni varsa
+#                 önce resmi API (api_url, 'key' başlığı) denenir, olmazsa anahtarsız yola düşülür.
+
+genel:
+  # Genel (kişisel olmayan) bir tarayıcı kimliği; kimlik/e-posta içermez.
+  kullanici_araci: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+  bekleme_sn: 2.0          # ardışık iki istek arasındaki en az süre (kibar olmak için)
+  zaman_asimi_sn: 90       # tek istek zaman aşımı
+  deneme_sayisi: 3         # yalnızca bağlantı hatası ve 5xx için; 403/404 yeniden denenmez
+  geri_cekilme_sn: 5.0     # denemeler arası bekleme (her denemede katlanır)
+  robots_uy: true          # robots.txt yasaklıyorsa indirme yapılmaz, atlanır
+
+kaynaklar:
+  # ---- TÜİK: Bölgesel Satın Alma Gücü Paritesi (BSGP) ----
+  - ad: tuik_bsgp_genel
+    aciklama: "BSGP genel fiyat düzeyi endeksi, 26 İBBS-2 bölgesi (TR=100)"
+    yontem: dogrudan
+    url: "https://veriportali.tuik.gov.tr/api/tr/data/statistical-table/e681d67d-99b1-42ba-a8be-715f1db86f77/download"
+    hedef: tuik_bsgp_genel.xls
+    tur: xls
+    min_boyut_bayt: 10000
+
+  - ad: tuik_bsgp_grup
+    aciklama: "BSGP 12 harcama grubu fiyat düzeyi endeksi, 26 İBBS-2 bölgesi (TR=100)"
+    yontem: dogrudan
+    url: "https://veriportali.tuik.gov.tr/api/tr/data/statistical-table/978150e2-d4b8-4868-bf88-6ed78e7e7249/download"
+    hedef: tuik_bsgp_grup.xls
+    tur: xls
+    min_boyut_bayt: 10000
+
+  # ---- TÜİK: Hane halkı bütçe araştırması (HBS) ----
+  - ad: tuik_hbs_bolge
+    aciklama: "HBS, bölgelere göre hane halkı tüketim harcaması"
+    yontem: dogrudan
+    url: "https://veriportali.tuik.gov.tr/api/tr/data/statistical-table/7b3090bd-2c48-4a2f-a0fd-6518e09e83bd/download"
+    hedef: tuik_hbs_bolge.xls
+    tur: xls
+    min_boyut_bayt: 10000
+
+  - ad: tuik_hbs_gelir_dilimi
+    aciklama: "HBS, gelir dilimlerine göre hane halkı tüketim harcaması"
+    yontem: dogrudan
+    url: "https://veriportali.tuik.gov.tr/api/tr/data/statistical-table/7a42c7ae-8b14-4dbc-bf71-33bbf1233420/download"
+    hedef: tuik_hbs_gelir_dilimi.xls
+    tur: xls
+    min_boyut_bayt: 10000
+
+  # ---- TÜİK: TÜFE madde ortalama fiyatları (ulusal) ----
+  - ad: tuik_tufe_ortalama_fiyat
+    aciklama: "TÜFE kapsamındaki maddelerin ortalama fiyatları (ulusal, aylık); tabloda uzantı .xlsx"
+    yontem: dogrudan
+    url: "https://veriportali.tuik.gov.tr/api/tr/data/statistical-table/13358560-9d99-4029-8266-b8424875ec3e/download"
+    hedef: tuik_tufe_ortalama_fiyat.xlsx
+    tur: xlsx
+    min_boyut_bayt: 100000
+
+  # ---- TÜİK: Konut özellikleri (2021 Nüfus ve Konut) ----
+  - ad: tuik_konut_mulkiyeti_2021
+    aciklama: "Konut mülkiyeti (kiracı/ev sahibi) il bazında, 2021"
+    yontem: dogrudan
+    url: "https://veriportali.tuik.gov.tr/api/tr/data/statistical-table/481df5ef-d9e6-4aa1-8f00-7da0476e33d1/download"
+    hedef: tuik_konut_mulkiyeti_2021.xls
+    tur: xls
+    min_boyut_bayt: 10000
+
+  - ad: tuik_oda_sayisi_2021
+    aciklama: "Konutun oda sayısı il bazında, 2021"
+    yontem: dogrudan
+    url: "https://veriportali.tuik.gov.tr/api/tr/data/statistical-table/67971707-6746-49a0-9c6b-e93993196060/download"
+    hedef: tuik_oda_sayisi_2021.xls
+    tur: xls
+    min_boyut_bayt: 10000
+
+  - ad: tuik_isinma_yakiti_2021
+    aciklama: "Isınmada kullanılan yakıt türü il bazında, 2021"
+    yontem: dogrudan
+    url: "https://veriportali.tuik.gov.tr/api/tr/data/statistical-table/5b0f19b0-7467-4e63-bdd7-57a1d83a23ee/download"
+    hedef: tuik_isinma_yakiti_2021.xls
+    tur: xls
+    min_boyut_bayt: 10000
+
+  # ---- SGK yıllık istatistikler ----
+  - ad: sgk_yillik_2025_bolum1
+    aciklama: "SGK yıllık istatistik yıllığı 2025, BÖLÜM 1 (TABLO-1.17 il bazında prime esas ortalama günlük kazanç)"
+    yontem: zip_icinden
+    # Zip dosya adı her yıl değişen bir kimliktir; yeni yıllık yayımlanınca docs/ARASTIRMA.md'deki
+    # [sgk-zip] bağlantısı (arşiv sayfası: https://www.sgk.gov.tr/Istatistik/Yillik/fcd5e59b-6af9-4d90-a451-ee7500eb1cb4/)
+    # güncellenip burada değiştirilmelidir.
+    url: "https://www.sgk.gov.tr/download/downloadfile?f=cebae149-a5ac-41ba-8a5a-cbaf2af17dcb.zip&d=b449b3c3-1c9f-4c33-bc21-d317d29e97a4"
+    zip_uye_deseni: 'B[ÖO]L[ÜU]M\s*1(?![\d-])'   # 'YILLIK BÖLÜM 1 Sigortalı ve İş Yeri ...xlsx'
+    hedef: sgk_yillik_2025_bolum1.xlsx
+    tur: xlsx
+    min_boyut_bayt: 100000
+
+  # ---- HDX: idari sınırlar ----
+  - ad: hdx_il_ilce
+    aciklama: "HDX COD-AB Türkiye idari sınır tabloları (adm1_pcode TUR.NNN, NNN=plaka)"
+    yontem: hdx_ckan
+    url: "https://data.humdata.org/api/3/action/package_show?id=cod-ab-tur"
+    kaynak_adi: "tur_admin_boundaries.xlsx"
+    yedek_url: "https://data.humdata.org/dataset/d74086a0-f398-4474-9e12-1b9a70907bd0/resource/734e8b73-aaaa-48a6-a083-e5aba0793afe/download/tur_admin_boundaries.xlsx"
+    hedef: hdx_il_ilce.xlsx
+    tur: xlsx
+    min_boyut_bayt: 50000
+
+  # ---- TCMB EVDS: il bazında konut birim kira ve birim satış fiyatı ----
+  - ad: tcmb_birim_kira
+    aciklama: "Değerlemesi yapılan konutların birim kirası (TL/m2), il bazında çeyreklik; alanlar TP_BK_<IL>"
+    yontem: tcmb_evds
+    url: "https://evds3.tcmb.gov.tr/igmevdsms-dis/public/charts/portlet/Njk5NDEzNTFjNjAxMWY0MDU2MDdmZjJm"
+    veri_url: "https://evds3.tcmb.gov.tr/igmevdsms-dis/fe"
+    sayfa_url: "https://evds3.tcmb.gov.tr/charts/portlet/Njk5NDEzNTFjNjAxMWY0MDU2MDdmZjJm/tr"
+    api_url: "https://evds3.tcmb.gov.tr/igmevdsms-dis/"      # resmi API tabanı; EVDS_API_KEY gerekir (anahtarla yol bu çalışmada denenemedi)
+    portlet_id: Njk5NDEzNTFjNjAxMWY0MDU2MDdmZjJm
+    baslangic: "01-01-2018"     # mevcut data/ham dosyasının başlangıcı (2018Ç1)
+    siklik: 6                   # EVDS sıklık kodu: 6 = çeyreklik
+    hedef: tcmb_birim_kira.json
+    tur: json
+    min_boyut_bayt: 10000
+    min_il_sayisi: 70           # son indirmede 74 il dolu; bu eşiğin altı bozuk veri sayılır
+
+  - ad: tcmb_birim_satis_fiyati
+    aciklama: "Değerlemesi yapılan konutların birim satış fiyatı (TL/m2), il bazında çeyreklik; alanlar TP_BIRIMFIYAT_<IL>"
+    yontem: tcmb_evds
+    url: "https://evds3.tcmb.gov.tr/igmevdsms-dis/public/charts/portlet/Njk3OWZjOTJjYmJhMzQwMGNjZmMzNGRh"
+    veri_url: "https://evds3.tcmb.gov.tr/igmevdsms-dis/fe"
+    sayfa_url: "https://evds3.tcmb.gov.tr/charts/portlet/Njk3OWZjOTJjYmJhMzQwMGNjZmMzNGRh/tr"
+    api_url: "https://evds3.tcmb.gov.tr/igmevdsms-dis/"
+    portlet_id: Njk3OWZjOTJjYmJhMzQwMGNjZmMzNGRh
+    baslangic: "01-01-2018"
+    siklik: 6
+    hedef: tcmb_birim_satis_fiyati.json
+    tur: json
+    min_boyut_bayt: 10000
+    min_il_sayisi: 70
+
+# ---------------------------------------------------------------------------------------------
+# Isınma verisi (gecim81/isinma_veri.py okur; gecim81.indir BU bölümü kullanmaz ve etkilenmez)
+#   Yöntem: sayfa/dosya GET ile data/ham/isinma/ altına kaydedilir; aynı dosya varsa yeniden indirilmez
+#   (--yenile ile zorlanır). 'genel' bölümündeki tarayıcı kimliği ve bekleme kullanılır.
+# ---------------------------------------------------------------------------------------------
+isinma:
+  # 1) MGM ısıtma gün-derece (HDD): il merkezi istasyonu, yıllık değerlendirme tablosu, 12 aylık HDD.
+  #    Tanım (MGM sayfası, Eurostat yöntemi; her gün için): Tm <= 15 C ise HDD = 18 C - Tm, değilse 0; aylık ve yıllık
+  #    değerler günlerin toplamıdır. Yani taban 18 C, ısıtma eşiği 15 C. CDD için eşik 22 C (kullanılmıyor).
+  mgm:
+    sayfa: "https://www.mgm.gov.tr/veridegerlendirme/gun-derece.aspx"
+    robots_url: "https://www.mgm.gov.tr/robots.txt"
+    yil_url: "https://www.mgm.gov.tr/veridegerlendirme/gun-derece.aspx?g=yillik&m=06-00&y={yil}&a=11"
+    ilk_yil: 1991
+    son_yil: 2025          # tam takvim yılı (2026 yılı henüz bitmedi)
+    hdd_taban_c: 18
+    hdd_gun_esigi_c: 15
+    # Ortalama penceresi: en son tam yıl dahil son N yıl (iklim ısınması nedeniyle yakın dönem; 1991-2020 normali kontrol).
+    ortalama_yil_sayisi: 15
+    min_tam_yil: 10        # bir ilin ortalaması için en az bu kadar tam (12 aylık dolu) yıl
+    # Il merkezi istasyonu: istasyon adı il adıyla (büyük/küçük harf, Türkçe karakter ve noktalama gözetmeden) aynıysa o istasyon.
+    # Aşağıdaki iller için MGM tablosunda istasyon adı farklıdır; il merkezi istasyonu burada açıkça seçilmiştir.
+    istasyon_istisnalari:
+      Afyonkarahisar: "AFYON"
+      Hatay: "ANTAKYA"
+      Karabük: "KARABÜK/ KAPULLU"
+      İstanbul: "İSTANBUL BÖLGE/KARTAL"
+  # 1b) Çapraz kontrol (hesaba girmez): MGM il istatistik sayfası, il merkezi aylık ortalama sıcaklık.
+  #     ERA5 (Open-Meteo), NASA POWER ve NOAA GSOD kullanılmadı: robots.txt bu yolları yasaklıyor.
+  mgm_il_istatistik:
+    url: "https://www.mgm.gov.tr/veridegerlendirme/il-ve-ilceler-istatistik.aspx"
+    sorgu_adi_istisnalari:     # sayfanın 'm' parametresinde eski ad geçer
+      Mersin: "ICEL"
+  # 2) GAZBİR aylık sektör raporları (PDF): coğrafi bölge bazında ortalama hane başı konut tüketimi (m3/ay) ve ulusal değer.
+  gazbir:
+    liste_url: "https://gazbir.org.tr/yayinlar/aylik-raporlar/"
+    taban_url: "https://gazbir.org.tr/"
+    ilk_ay: "2025-01"
+    son_ay: "2026-09"      # listede bulunan son rapor; yeni rapor çıktıkça yükseltin
+  # 2b) Coğrafi bölge tanımı (hangi il hangi bölge): GAZBİR bölge isimlerini kullanır ama il listesini yazmaz;
+  #     TÜİK sayım coğrafi bölgeleri açık ve statik bir sayfadan (il plakası + bölge kodu) alınır.
+  bolge_tanimi:
+    url: "https://statoids.com/utr.html"
+  # 2b-2) Muğla istasyon temsil sınaması (docs/ISINMA_YONTEMI.md bölüm 10): ilçe nüfusu (2007-2025, ADNKS) yalnızca ilçe HDD'lerini
+  #       ağırlıklamak için kullanılır; hesaba girmez. Kaynak GitHub'daki emreddl/turkey-population-map deposunun geojson'u
+  #       (TÜİK ADNKS'ten derlenmiş ikincil kaynak). `values` listesi 2007..2025 sırasıdır; toplamları TÜİK'in duyurduğu ulusal
+  #       nüfusla (2024: 85.664.944, 2025: 86.092.168) testte karşılaştırılır.
+  ilce_nufus:
+    url: "https://raw.githubusercontent.com/emreddl/turkey-population-map/main/data/districts-2007-2025.geojson"
+    hedef: "data/ham/isinma/ilce_nufus/districts-2007-2025.geojson"
+    ilk_yil: 2007
+    son_yil: 2025
+  mugla_ilce_istasyon:         # ilçe -> MGM gün-derece istasyonu (aynı adlı istasyon; Menteşe için il merkezi istasyonu). Listede olmayan
+    Bodrum: "BODRUM"           # ilçeler (Ortaca, Seydikemer, Ula, Kavaklıdere) MGM tablosunda istasyonu olmadığından dışarıda kalır.
+    Fethiye: "FETHİYE"
+    Milas: "MILAS"
+    Menteşe: "MUĞLA"
+    Marmaris: "MARMARİS"
+    Dalaman: "DALAMAN"
+    Yatağan: "YATAĞAN"
+    Köyceğiz: "KÖYCEĞİZ"
+    Datça: "DATÇA"
+  # 2c) BOTAŞ kademeli fiyat il bazında aylık tüketim limitleri (PDF; Kasım ve Aralık 2026 sütunları). YALNIZCA RAPOR, hesaba girmez.
+  #     Elle indirildi (robots.txt yok: 302 ile ana sayfaya gider); `python -m gecim81.isinma --kademe` ayrıştırır (gecim81/isinma.py).
+  botas_kademe_limit:
+    url: "https://www.botas.gov.tr/uploads/dosyaYoneticisi/188939-aylik-tuketim-limitleri1.pdf"
+    hedef: "data/ham/isinma/botas_limit/aylik-tuketim-limitleri1.pdf"
+  # 3) EPDK yıllık "Doğal Gaz Piyasası Gelişim Raporu Eki" (Excel): Tablo 8 il abone sayısı (yıl sonu), Tablo 13 il bazında konut satışı.
+  #    Sayfadaki en son yıllı 'Ek' dosyası seçilir.
+  epdk:
+    liste_url: "https://www.epdk.gov.tr/Detay/Icerik/3-0-94/dogal-gazyillik-sektor-raporu"

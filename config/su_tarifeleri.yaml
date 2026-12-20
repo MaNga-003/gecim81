@@ -1,0 +1,92 @@
+# gecim81 - konut suyu fiyatı: büyükşehir su idarelerinin RESMİ tarife sayfalarından ilk kademe konut fiyatı
+#
+# 'su' kalemi (TL/m3) = bu tablodaki idarelerin (su + atıksu) tutarlarının ORTANCASI (gecim81/market.py su_tarifeleri_oku).
+# Her satır: ilk kademe KONUT aboneliği (en düşük kademe), su ve atıksu ayrı birim fiyat, KDV HARİÇ.
+# Tutar = su x (1 + kdv_su) + atiksu x (1 + kdv_atiksu): kasadan çıkan fiyat (market fiyatları da KDV dahildir).
+# Çevre temizlik vergisi/bedeli (ÇTV) ve sabit/abonelik bedelleri dahil DEĞİL (idareye göre değişir, ESKİ ÇTV'yi ayrıca yazar).
+#
+# Kademe kuralı: "ilk kademe" = en düşük TAM kademe. İZSU ve MUSKİ'nin tarifelerindeki ek 0-6 m3 / 1-5 m3 'insani su hakkı'
+# alt kademeleri (indirimli) ilk kademe sayılmadı; 0-10 ve 1-15 m3 kademeleri alındı. Merkez ilçe/şehir merkezi tarifesi alınır.
+# Atıksu ayrı satırsa o alınır; "su bedelinin %50'si" gibi oran kuralı varsa sayfadaki kural uygulanıp (hesaplanmış) olarak işaretlenir.
+#
+# Doğrulama notu: Aşağıdaki tutarlar 2026-12-20'de doğrudan idarelerin kendi sayfalarından/PDF'lerinden okundu (curl + pdftotext;
+# İZSU tablosu görüntü olarak okundu). Haber sitelerindeki tutarlar KULLANILMADI (çelişkili, tarih belirsiz).
+# İSKİ aylık güncellenir (Ocak 2026'da 35,26 TL idi, sayfa şimdi 45,17 TL): su fiyatı sonraki çalıştırmada yenilenmelidir.
+
+surum: 1
+derleme_tarihi: "2026-12-20"
+kdv_su: 0.01
+kdv_atiksu: 0.10
+kademe_tanimi: "ilk tam kademe, konut, şehir merkezi, KDV hariç"
+
+belediyeler:
+  - ad: "İSKİ (İstanbul)"
+    plaka: 34
+    su_tl_m3: 45.17
+    atiksu_tl_m3: 22.55
+    kademe: "0-15 m3/ay"
+    kaynak_url: "https://iski.istanbul/abone-hizmetleri/abone-rehberi/su-birim-fiyatlari/"
+    tarife_tarihi: "2026-12-20"
+    tarife_tarihi_notu: "Sayfa '2026 su satış tarifeleri (KDV hariç)' başlıklı; gün belirtilmemiş, okuma tarihi yazıldı. Konut 16-30 m3: 68,78+34,39; 31+ m3: 99,50+49,74."
+  - ad: "ASKİ (Ankara)"
+    plaka: 6
+    su_tl_m3: 40.05
+    atiksu_tl_m3: 20.03
+    kademe: "0-15 m3/ay"
+    kaynak_url: "https://www.aski.gov.tr/Yukle/Dosya/SuTarifesi.pdf"
+    tarife_tarihi: "2026-12-03"
+    tarife_tarihi_notu: "PDF başlığı '03.12.2026 tarihi itibariyle su ve atıksu tarifesi (KDV dahil değildir)'. Konut 16-30 m3: 56,09+28,05."
+  - ad: "İZSU (İzmir)"
+    plaka: 35
+    su_tl_m3: 40.00
+    atiksu_tl_m3: 20.00
+    kademe: "0-10 m3/ay (1a Konut)"
+    kaynak_url: "https://api.izsu.gov.tr/uploads/document/26-06-01/1431867144-fbl3a2y3.jpg"
+    tarife_tarihi: "2026-06-01"
+    tarife_tarihi_notu: "İZSU 'su-ve-atik-su-tarifesi' sayfasındaki en güncel tablo (01.06.2026, KDV hariç). 0-6 m3 alt kademesi (16,67+8,33) ilk kademe sayılmadı. İZSU genel kurulu 25.11.2026'da 2027 için indirim kararı aldı; Aralık 2026'da yürürlükte değildir."
+  - ad: "KOSKİ (Konya)"
+    plaka: 42
+    su_tl_m3: 48.87
+    atiksu_tl_m3: 24.435
+    atiksu_hesaplanmis: true
+    kademe: "0-15 m3/ay, Merkez (Karatay, Meram, Selçuklu), mekanik sayaç"
+    kaynak_url: "https://www.koski.gov.tr/koski/su-fiyatlari"
+    tarife_tarihi: "2026-12-20"
+    tarife_tarihi_notu: "Sayfada tarih yok, okuma tarihi yazıldı. Sayfa notu 1: 'Atıksu bedeli, su birim fiyatının %50'si' -> 48,87 x 0,5. KDV dahil değildir."
+  - ad: "GASKİ (Gaziantep)"
+    plaka: 27
+    su_tl_m3: 50.600689
+    atiksu_tl_m3: 8.233344
+    kademe: "1. kademe (12 m3'e kadar), tarife kodu 101 Meskenler"
+    kaynak_url: "https://gaski.gov.tr/tarifeler.html"
+    tarife_tarihi: "2026-12"
+    tarife_tarihi_notu: "Sayfa başlığı 'Aralık 2026 Tarife Fiyatları'. KDV durumu sayfada yazılmıyor; diğer idareler gibi KDV hariç varsayıldı (zayıf nokta)."
+  - ad: "BUSKİ (Bursa)"
+    plaka: 16
+    su_tl_m3: 42.81
+    atiksu_tl_m3: 21.41
+    kademe: "Mesken, tüketim 15 m3 ve altı"
+    kaynak_url: "http://www.buski.gov.tr/tarifeler"
+    tarife_tarihi: "2026-12-20"
+    tarife_tarihi_notu: "Sayfa 'Güncel Tarifeler'; KDV ayrı sütunda (2,57 TL = %1 x 42,81 + %10 x 21,41), toplam 66,79. Tarih yazmıyor, okuma tarihi yazıldı."
+  - ad: "ESKİ (Erzurum)"
+    plaka: 25
+    su_tl_m3: 29.03
+    atiksu_tl_m3: 14.52
+    kademe: "Konutlar, merkez ilçeler (Yakutiye, Palandöken, Aziziye), kademesiz"
+    kaynak_url: "https://www.eski.gov.tr/su-tarifeleri"
+    tarife_tarihi: "2026-08-01"
+    tarife_tarihi_notu: "'Su ve Atıksu Uygulama Tarife Cetveli (KDV, ÇTV hariç), 01 Ağustos 2026 tarihinden itibaren'; YK kararı 28.07.2026-2026/87. Bütçe kararnamesi gereği merkezde %40 indirimli."
+  - ad: "MUSKİ (Muğla)"
+    plaka: 48
+    su_tl_m3: 49.88
+    atiksu_tl_m3: 24.94
+    atiksu_hesaplanmis: true
+    kademe: "Konut, 1-15 m3 (1-5 m3 'insani kullanım hakkı' alt kademesi 24,94 ilk kademe sayılmadı)"
+    kaynak_url: "https://www.muski.gov.tr/uploads/sutarifesi/12-aralik-2026-yili-su-ve-atiksu-satis-tarifesixlsx.pdf"
+    tarife_tarihi: "2026-12"
+    tarife_tarihi_notu: "PDF başlığı 'Su ve Atıksu Satış Tarifesi (Aralık 2026)'. Atıksu: 'içme suyu bedelinin %50'si' kuralı -> 49,88 x 0,5. KDV durumu yazılı değil, hariç varsayıldı."
+
+# Okunup KULLANILMAYAN idareler (neden): DİSKİ Diyarbakır (tablo 'faturada uygulanan' tek sütun, atıksu dahil mi belirsiz),
+# KASKİ Kayseri (tek sütun, atıksu dahil mi belirsiz), SASKİ Samsun (gün sayısına göre kademeli, aylık TÜFE güncellemeli),
+# ASAT Antalya (sayfa tarife PDF'lerini metin olarak vermiyor), VASKİ Van (tablo okunamayan görüntü), İSU Kocaeli (tablo görüntü).
